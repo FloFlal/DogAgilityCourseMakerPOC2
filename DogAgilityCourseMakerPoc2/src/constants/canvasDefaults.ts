@@ -3,6 +3,9 @@ import type { ObstacleType } from '../types/obstacleTypes';
 /** Sidebar width in px (see App.tsx). */
 export const SIDEBAR_WIDTH_PX = 320;
 
+/** Export filename of a course (the .dacm.json format, see courseSchema.ts). */
+export const EXPORT_FILENAME = 'myCourse.dacm.json';
+
 /** Drawing ratio dividing all obstacle lengths on the canvas. */
 export const OBSTACLE_RATIO = 2.5;
 

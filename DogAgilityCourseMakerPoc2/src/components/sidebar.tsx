@@ -12,6 +12,7 @@ import {
 } from '../store/selectors';
 import { Trash2, Download, Upload, AlertTriangle, X } from 'lucide-react';
 import { LanguageSwitcher } from './languageSwitcher';
+import { EXPORT_FILENAME } from '../constants/canvasDefaults';
 import { AFrameIcon, DogWalkIcon, JumpIcon, LongJumpIcon, OxerIcon, SemiWeavePolsIcon, SeesawIcon, TireIcon, TunnelIcon, WeavePolsIcon } from './obstacleIcons';
 import { CollapsibleSection } from './collapsibleSection';
 import type { ObstacleType } from '../types/obstacleTypes';
@@ -69,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(exportToJson());
         const downloadAnchor = document.createElement('a');
         downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", "myCourse.dacm.json");
+        downloadAnchor.setAttribute("download", EXPORT_FILENAME);
 
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();
