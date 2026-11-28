@@ -64,7 +64,7 @@ export const Oxer: React.FC<OxerProps> = ({
             <Rect strokeEnabled={false} fill="#777" opacity={0} x={-(spread + hurdleDepth) / 2 / ratio} y={-(barWidth / 2 / ratio) - hurdleWidth / ratio} width={(spread + hurdleDepth) / ratio} height={(hurdleWidth + hurdleWidth + barWidth) / ratio} />
 
             {/* direction arrow on the side of the obstacle (travel direction) */}
-            <Arrow x={0} y={(barWidth / 2 + BACK_BAR_EXTRA_WIDTH + BACK_BAR_EXTRA_WIDTH + hurdeWidth) / ratio} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
+            <Arrow x={0} y={(barWidth / 2 + BACK_BAR_EXTRA_WIDTH + BACK_BAR_EXTRA_WIDTH + hurdleWidth) / ratio} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
 
             {planes.map((plane, i) => (
                 <Fragment key={i}>
