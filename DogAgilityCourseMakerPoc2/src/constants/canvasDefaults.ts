@@ -14,8 +14,8 @@ export const OBSTACLE_RATIO = 2.5;
 export const METERS_TO_PX = 100 / OBSTACLE_RATIO;
 
 /** Dimensions par defaut du terrain (ring officiel recommande) : 20 m x 40 m (US-033). */
-export const DEFAULT_FIELD_WIDTH_METERS = 20;
-export const DEFAULT_FIELD_LENGTH_METERS = 40;
+export const DEFAULT_FIELD_WIDTH_METERS = 40;
+export const DEFAULT_FIELD_LENGTH_METERS = 20;
 
 /** Taille de cellule de grille par defaut, en metres entiers (US-033). */
 export const DEFAULT_CELL_SIZE_METERS = 1;

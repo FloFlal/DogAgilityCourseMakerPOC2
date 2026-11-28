@@ -43,7 +43,7 @@ export const Oxer: React.FC<OxerProps> = ({
 }) => {
     const planes = [
         { offset: -spread / 2, length: barWidth, thickness: barThickness },
-        { offset: spread / 2, length: barWidth + BACK_BAR_EXTRA_WIDTH, thickness: barThickness * 1.4 },
+        { offset: spread / 2, length: barWidth + BACK_BAR_EXTRA_WIDTH, thickness: barThickness },
     ];
 
     return (
@@ -64,7 +64,7 @@ export const Oxer: React.FC<OxerProps> = ({
             <Rect strokeEnabled={false} fill="#777" opacity={0} x={-(spread + hurdleDepth) / 2 / ratio} y={-(barWidth / 2 / ratio) - hurdleWidth / ratio} width={(spread + hurdleDepth) / ratio} height={(hurdleWidth + hurdleWidth + barWidth) / ratio} />
 
             {/* direction arrow on the side of the obstacle (travel direction) */}
-            <Arrow x={-(spread + hurdleDepth) / 2 / ratio - 30} y={0} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
+            <Arrow x={0} y={(barWidth / 2 + BACK_BAR_EXTRA_WIDTH + BACK_BAR_EXTRA_WIDTH + hurdleWidth) / ratio} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
 
             {planes.map((plane, i) => (
                 <Fragment key={i}>
@@ -74,8 +74,8 @@ export const Oxer: React.FC<OxerProps> = ({
                     <Line stroke={primaryColor} strokeWidth={plane.thickness / ratio} points={[0, plane.length / 5 / ratio, 0, plane.length / 2 / ratio]} x={plane.offset / ratio} />
 
                     {/* side feet */}
-                    <Line x={plane.offset / ratio} y={-(barWidth / 2 / ratio)} stroke={secondaryColor} strokeWidth={hurdleThickness / ratio} points={[0, -(hurdleWidth / ratio), 0, 0, -(hurdleDepth / 2 / ratio), 0, (hurdleDepth / 2 / ratio), 0]} />
-                    <Line x={plane.offset / ratio} y={barWidth / 2 / ratio} stroke={secondaryColor} strokeWidth={hurdleThickness / ratio} points={[0, hurdleWidth / ratio, 0, 0, -(hurdleDepth / 2 / ratio), 0, (hurdleDepth / 2 / ratio), 0]} />
+                    <Line x={plane.offset / ratio} y={-(plane.length / 2 / ratio)} stroke={secondaryColor} strokeWidth={hurdleThickness / ratio} points={[0, -(hurdleWidth / ratio), 0, 0, -(hurdleDepth / 2 / ratio), 0, (hurdleDepth / 2 / ratio), 0]} />
+                    <Line x={plane.offset / ratio} y={plane.length / 2 / ratio} stroke={secondaryColor} strokeWidth={hurdleThickness / ratio} points={[0, hurdleWidth / ratio, 0, 0, -(hurdleDepth / 2 / ratio), 0, (hurdleDepth / 2 / ratio), 0]} />
                 </Fragment>
             ))}
         </Group>
