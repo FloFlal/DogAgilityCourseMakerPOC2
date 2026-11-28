@@ -19,6 +19,10 @@ export default defineConfig({
         'src/main.tsx',
         'src/types/**',
         'src/store/storeTypes.ts',
+        // Pure re-export barrel (export * from './courseSchema'): it carries
+        // no executable statement, so it can never accumulate coverage
+        // (review A7, issue #73).
+        'src/schemas/index.ts',
       ],
       thresholds: {
         lines: 80,
