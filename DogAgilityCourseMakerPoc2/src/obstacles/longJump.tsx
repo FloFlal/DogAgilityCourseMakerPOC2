@@ -63,7 +63,7 @@ export const LongJump: React.FC<LongJumpProps> = ({
             <Rect strokeEnabled={false} fill="#777" opacity={0} x={-(totalDepth / 2 / ratio)} y={-(boardWidth / 2 / ratio)} width={totalDepth / ratio} height={boardWidth / ratio} />
 
             {/* direction arrow on the side of the obstacle (travel direction) */}
-            <Arrow x={-(totalDepth / 2 / ratio) - 30} y={0} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
+            <Arrow x={0} y={(width / 2 + 40) / ratio} points={[0, 0, 25, 0]} stroke={secondaryColor} pointerLength={5} pointerWidth={3} fill={secondaryColor} />
 
             {/* transverse boards spread over the total depth, widths growing to the regulatory width */}
             {boardWidths.map((width, i) => (
