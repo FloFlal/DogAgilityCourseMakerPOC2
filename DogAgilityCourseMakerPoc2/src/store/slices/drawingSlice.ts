@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { Obstacle } from '../../types/obstacleTypes';
-import { cellSizePx, OBSTACLE_SIZES, TUNNEL_LENGTHS_BY_TYPE } from '../../constants/canvasDefaults';
+import { cellSizePx, isTunnelType, OBSTACLE_SIZES, TUNNEL_LENGTHS_BY_TYPE } from '../../constants/canvasDefaults';
 import { createStraightChain } from '../../services/tunnelChain';
 import type { DrawingState } from '../storeTypes';
 
@@ -61,8 +61,14 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
 
         // Placement does not select the obstacle: selection goes through the
         // obstacle click (which also disarms the tool, mutual exclusion).
+        // Render order (US-039): there is a single obstacles array; tunnels
+        // are inserted at the beginning so they always render under the
+        // other obstacles, even when added after them. Dragging an obstacle
+        // never reorders the array.
         set((state) => ({
-            obstacles: [...state.obstacles, newShape],
+            obstacles: isTunnelType(currentShapeType)
+                ? [newShape, ...state.obstacles]
+                : [...state.obstacles, newShape],
         }));
     },
 

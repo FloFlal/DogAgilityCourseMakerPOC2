@@ -129,6 +129,15 @@ export const TUNNEL_LENGTHS_BY_TYPE: Record<'tunnel6m' | 'tunnel5m' | 'tunnel4m'
     tunnel3m: 300,
 };
 
+/**
+ * Whether the obstacle type is a tunnel (US-039): tunnels are kept at the
+ * beginning of the single obstacles array so they always render under the
+ * other obstacles.
+ * @param type - the obstacle type to test
+ * @returns true when the type is one of the tunnel sub-types
+ */
+export const isTunnelType = (type: ObstacleType): boolean => type in TUNNEL_LENGTHS_BY_TYPE;
+
 // Visible horizontal lengths (slope projection) for the long
 // of length: the inclined body loses sqrt(length² - height²) in canvas px.
 const SEESAW_VISIBLE_LENGTH = Math.sqrt(SEESAW_DEFAULTS.length ** 2 - 120 ** 2);

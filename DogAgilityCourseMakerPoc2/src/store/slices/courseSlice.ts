@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import { exportCourse, importCourse } from '../../services/courseService';
+import { isTunnelType } from '../../constants/canvasDefaults';
 import { IMPORT_ERROR_CODES } from '../../schemas/courseSchema';
 import type { ImportError } from '../../schemas/courseSchema';
 import type { DrawingState } from '../storeTypes';
@@ -40,8 +41,18 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
         const result = importCourse(jsonString);
 
         if (result.success) {
+            // Render order invariant (US-039): a single obstacles array with
+            // the tunnels first. Legacy files may list tunnels anywhere, so
+            // the imported list is partitioned, keeping the relative order
+            // inside each group.
+            const imported = result.data ?? [];
+            const obstacles = [
+                ...imported.filter((shape) => isTunnelType(shape.type)),
+                ...imported.filter((shape) => !isTunnelType(shape.type)),
+            ];
+
             set({
-                obstacles: result.data ?? [],
+                obstacles,
                 selectedId: null,
                 importError: null
             });
