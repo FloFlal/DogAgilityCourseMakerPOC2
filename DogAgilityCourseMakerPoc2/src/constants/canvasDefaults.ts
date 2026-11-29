@@ -142,9 +142,11 @@ export const isTunnelType = (type: ObstacleType): boolean => type in TUNNEL_LENG
 
 // Visible horizontal lengths (slope projection) for the long
 // of length: the inclined body loses sqrt(length² - height²) in canvas px.
-const SEESAW_VISIBLE_LENGTH = Math.sqrt(SEESAW_DEFAULTS.length ** 2 - 120 ** 2);
-const DOG_WALK_VISIBLE_LENGTH = Math.sqrt(DOG_WALK_DEFAULTS.elementLength ** 2 - 120 ** 2);
-const A_FRAME_VISIBLE_LENGTH = Math.sqrt(A_FRAME_DEFAULTS.elementLength ** 2 - 170 ** 2);
+// Exported since US-042: the trajectory anchor nodes sit on the visible
+// extremities of the inclined obstacles.
+export const SEESAW_VISIBLE_LENGTH = Math.sqrt(SEESAW_DEFAULTS.length ** 2 - 120 ** 2);
+export const DOG_WALK_VISIBLE_LENGTH = Math.sqrt(DOG_WALK_DEFAULTS.elementLength ** 2 - 120 ** 2);
+export const A_FRAME_VISIBLE_LENGTH = Math.sqrt(A_FRAME_DEFAULTS.elementLength ** 2 - 170 ** 2);
 
 /**
  * Bounding box (width x height) of the obstacle placed on click, per type,
