@@ -11,7 +11,6 @@ import {
 } from '../constants/canvasDefaults';
 import {
     selectCellSizeMeters,
-    selectCurrentShapeType,
     selectFieldLengthMeters,
     selectFieldWidthMeters,
     selectObstacles,
@@ -25,7 +24,7 @@ import { GridLayer } from './canvas/gridLayer';
 import { ObstaclesLayer } from './canvas/obstaclesLayer';
 import { TransformerComponent } from './canvas/transformerComponent';
 import { StatusBar } from './statusBar';
-import type { KonvaDragEvent, KonvaMouseEvent, KonvaWheelEvent, TunnelPoint } from '../types/obstacleTypes';
+import type { KonvaMouseEvent, KonvaTouchEvent, KonvaWheelEvent, TunnelPoint } from '../types/obstacleTypes';
 
 /**
  * Main drawing area: composes the Konva Stage from the
@@ -41,7 +40,6 @@ export const CanvasArea: React.FC = () => {
     const setSelectedId = useDrawingStore((state) => state.setSelectedId);
     const addShape = useDrawingStore((state) => state.addShape);
     // Field and grid cell (US-033): both live in the field slice, in meters.
-    const currentShapeType = useDrawingStore(selectCurrentShapeType);
     const fieldWidthMeters = useDrawingStore(selectFieldWidthMeters);
     const fieldLengthMeters = useDrawingStore(selectFieldLengthMeters);
     const cellSizeMeters = useDrawingStore(selectCellSizeMeters);
@@ -57,12 +55,14 @@ export const CanvasArea: React.FC = () => {
 
     useCanvasKeyboard();
 
-    // Pan of the drawing view (review of US-033): the field is larger than
-    // the viewport on small screens, so the view must be scrollable. The
-    // stage is a viewport window over the "world" (field + dead zones):
-    // dragging the empty background (when no tool is armed, Konva built-in
-    // stage drag) or using the mouse wheel moves the window, clamped so the
-    // field can never be dragged completely out of sight.
+    // Pan of the drawing view (US-035): the field is larger than the
+    // viewport on small screens, so the view must be scrollable with or
+    // without a selected obstacle or armed tool. The stage is a viewport
+    // window over the "world" (field + dead zones): panning moves that
+    // window, clamped so the field can never be dragged completely out of
+    // sight. Interactions: mouse = middle-click drag (left click stays
+    // reserved for placing/selecting obstacles); touch = two-finger drag;
+    // the wheel pans too. Konva built-in stage drag is disabled.
     const [stagePos, setStagePos] = useState({ x: 0, y: 0 });
     const worldWidth = FIELD_DEAD_ZONE_PX * 2 + fieldWidthMeters * METERS_TO_PX;
     const worldHeight = FIELD_DEAD_ZONE_PX * 2 + fieldLengthMeters * METERS_TO_PX;
@@ -72,18 +72,68 @@ export const CanvasArea: React.FC = () => {
         y: Math.min(0, Math.max(height - worldHeight, pos.y)),
     }), [width, height, worldWidth, worldHeight]);
 
+    // Pan gesture in progress: pointer origin + stage position at start.
+    const panStartRef = useRef<{ pointer: { x: number; y: number }; stagePos: { x: number; y: number } } | null>(null);
+
+    const handleStageMouseDown = (e: KonvaMouseEvent): void => {
+        // Middle button only (US-035); preventDefault avoids the browser
+        // autoscroll normally triggered by a middle-click drag.
+        if (e.evt.button !== 1) return;
+        e.evt.preventDefault();
+        panStartRef.current = { pointer: { x: e.evt.clientX, y: e.evt.clientY }, stagePos };
+    };
+
+    const handleStageMouseMove = (e: KonvaMouseEvent): void => {
+        const start = panStartRef.current;
+        if (!start) return;
+        setStagePos(clampStagePos({
+            x: start.stagePos.x + (e.evt.clientX - start.pointer.x),
+            y: start.stagePos.y + (e.evt.clientY - start.pointer.y),
+        }));
+    };
+
+    const handleStageMouseUp = (): void => {
+        panStartRef.current = null;
+    };
+
+    const handleStageTouchStart = (e: KonvaTouchEvent): void => {
+        // Two-finger drag pans the view; one finger keeps placing and
+        // dragging obstacles (US-035).
+        if (e.evt.touches.length !== 2) return;
+        e.evt.preventDefault();
+        const [a, b] = [e.evt.touches[0], e.evt.touches[1]];
+        panStartRef.current = {
+            pointer: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 },
+            stagePos,
+        };
+    };
+
+    const handleStageTouchMove = (e: KonvaTouchEvent): void => {
+        const start = panStartRef.current;
+        if (!start || e.evt.touches.length !== 2) return;
+        e.evt.preventDefault();
+        const [a, b] = [e.evt.touches[0], e.evt.touches[1]];
+        setStagePos(clampStagePos({
+            x: start.stagePos.x + (a.clientX + b.clientX) / 2 - start.pointer.x,
+            y: start.stagePos.y + (a.clientY + b.clientY) / 2 - start.pointer.y,
+        }));
+    };
+
+    const handleStageTouchEnd = (e: KonvaTouchEvent): void => {
+        if (e.evt.touches.length < 2) panStartRef.current = null;
+    };
+
     const handleStageWheel = (e: KonvaWheelEvent): void => {
         e.evt.preventDefault();
         setStagePos((pos) => clampStagePos({ x: pos.x - e.evt.deltaX, y: pos.y - e.evt.deltaY }));
     };
 
-    const handleStageDragMove = (e: KonvaDragEvent): void => {
-        setStagePos(clampStagePos(e.target.position()));
-    };
-
     const handleStageClick = (e: KonvaMouseEvent): void => {
         // Obstacle click: handled by the obstacle itself (selection).
         if (e.target !== e.target.getStage()) return;
+
+        // Only the left button places an obstacle (middle button pans).
+        if (e.evt.button !== 0) return;
 
         // Background click: place the current tool (no-op with no active tool).
         // Deselection goes through clicking an obstacle or pressing Escape.
@@ -121,11 +171,17 @@ export const CanvasArea: React.FC = () => {
                 y={stagePos.y}
                 ref={stageRef}
                 onClick={handleStageClick}
-                // Panning (review of US-033): drag the empty background to
-                // move the view (a drag suppresses the click, so the armed
-                // tool stays exclusive); the wheel pans too.
-                draggable={currentShapeType === null}
-                onDragMove={handleStageDragMove}
+                // Panning (US-035): middle-click drag with a mouse,
+                // two-finger drag on touch screens; the wheel pans too.
+                // Left click / one-finger tap stay reserved for placing and
+                // selecting obstacles, with or without an armed tool.
+                onMouseDown={handleStageMouseDown}
+                onMouseMove={handleStageMouseMove}
+                onMouseUp={handleStageMouseUp}
+                onMouseLeave={handleStageMouseUp}
+                onTouchStart={handleStageTouchStart}
+                onTouchMove={handleStageTouchMove}
+                onTouchEnd={handleStageTouchEnd}
                 onWheel={handleStageWheel}
             >
                 {/* Field + grid layer (US-033): grid limited to the field

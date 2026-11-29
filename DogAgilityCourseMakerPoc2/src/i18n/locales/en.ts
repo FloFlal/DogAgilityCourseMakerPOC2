@@ -49,7 +49,7 @@ export const en = {
         },
         canvas: {
             groupLabel: 'Agility course drawing area',
-            keyboardHelp: 'Click the canvas to place the active tool. Drag the background or use the mouse wheel to pan the view. Use the arrow keys to nudge the selected obstacle (1 px), Shift + arrow for a fast grid step, Delete to remove it, and Escape to deselect the obstacle or turn off the tool.',
+            keyboardHelp: 'Click the canvas to place the active tool. Pan the view with a middle-click drag, a two-finger drag, or the mouse wheel. Use the arrow keys to nudge the selected obstacle (1 px), Shift + arrow for a fast grid step, Delete to remove it, and Escape to deselect the obstacle or turn off the tool.',
         },
         language: {
             groupLabel: 'Language selection',
