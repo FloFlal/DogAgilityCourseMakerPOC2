@@ -102,7 +102,7 @@ describe('course length estimation (US-044)', () => {
             // default control points colinear -> trajectory = 184 px = 4.6 m.
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
             const waypoints = [
-                makeWaypoint('w1', 'a', 'exit', 8, 0),
+                makeWaypoint('w1', 'a', 'entry', -8, 0),
                 makeWaypoint('w2', 'b', 'entry', -8, 0),
             ];
 
@@ -111,9 +111,9 @@ describe('course length estimation (US-044)', () => {
 
         it('increases when a control point bends the curve', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
-            const straight = [makeWaypoint('w1', 'a', 'exit', 8, 0), makeWaypoint('w2', 'b', 'entry', -8, 0)];
+            const straight = [makeWaypoint('w1', 'a', 'entry', -8, 0), makeWaypoint('w2', 'b', 'entry', -8, 0)];
             const bent = [
-                { ...makeWaypoint('w1', 'a', 'exit', 8, 0), ctrlRelX: 40, ctrlRelY: 100 },
+                { ...makeWaypoint('w1', 'a', 'entry', -8, 0), ctrlRelX: 40, ctrlRelY: 100 },
                 makeWaypoint('w2', 'b', 'entry', -8, 0),
             ];
 
@@ -130,7 +130,7 @@ describe('course length estimation (US-044)', () => {
         it('grows when an obstacle moves away (live recompute)', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
             const waypoints = [
-                makeWaypoint('w1', 'a', 'exit', 8, 0),
+                makeWaypoint('w1', 'a', 'entry', -8, 0),
                 makeWaypoint('w2', 'b', 'entry', -8, 0),
             ];
             const before = estimateCourseLength(waypoints, obstacles);

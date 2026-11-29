@@ -84,7 +84,7 @@ describe('StatusBar (bandeau d\u2019informations, US-029)', () => {
 
         useDrawingStore.setState({
             obstacles: [makeObstacle('a'), { ...makeObstacle('b'), x: 320 }],
-            waypoints: [waypoint('w1', 'a', 'exit', 8), waypoint('w2', 'b', 'entry', -8)],
+            waypoints: [waypoint('w1', 'a', 'entry', -8), waypoint('w2', 'b', 'entry', -8)],
         });
 
         render(<StatusBar />);

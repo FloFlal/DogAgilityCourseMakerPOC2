@@ -168,9 +168,9 @@ describe('buildTrajectorySegments', () => {
     it('builds a cubic Bezier between the nodes of consecutive waypoints', () => {
         const jumpA = makeObstacle({ id: 'a', x: 500, y: 400 });
         const jumpB = makeObstacle({ id: 'b', x: 700, y: 400 });
-        // Number 1 attached to the exit of A, number 2 to the entry of B.
+        // Each number marks its obstacle entry; the segment starts at A's opposite node.
         const waypoints = [
-            makeWaypoint({ id: 'w1', obstacleId: 'a', node: 'exit', relX: 20, relY: 0 }),
+            makeWaypoint({ id: 'w1', obstacleId: 'a', node: 'entry', relX: -20, relY: 0 }),
             makeWaypoint({ id: 'w2', obstacleId: 'b', node: 'entry', relX: -20, relY: 0 }),
         ];
 
@@ -183,6 +183,21 @@ describe('buildTrajectorySegments', () => {
         expect(segments[0].points).toEqual([508, 400, 548, 400, 652, 400, 692, 400]);
         expect(segments[0].fromWaypointId).toBe('w1');
         expect(segments[0].toWaypointId).toBe('w2');
+    });
+
+    it('starts at the node opposite the first number and ends at the next number node', () => {
+        const jumpA = makeObstacle({ id: 'a', x: 500, y: 400 });
+        const jumpB = makeObstacle({ id: 'b', x: 700, y: 400 });
+        const waypoints = [
+            makeWaypoint({ id: 'w1', obstacleId: 'a', node: 'exit', relX: 20 }),
+            makeWaypoint({ id: 'w2', obstacleId: 'b', node: 'exit', relX: 20 }),
+        ];
+
+        const [segment] = buildTrajectorySegments(waypoints, [jumpA, jumpB]);
+
+        // Number 1 is on A's exit, so the segment leaves A via its entry.
+        // Number 2 is on B's exit, so the segment enters B at that same node.
+        expect(segment.points).toEqual([492, 400, 452, 400, 748, 400, 708, 400]);
     });
 
     it('produces one segment between each consecutive pair (N to N + 1)', () => {

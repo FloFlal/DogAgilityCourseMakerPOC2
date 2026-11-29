@@ -6,9 +6,9 @@ import type { AnchorRole } from './anchorTypes';
  *
  * A waypoint is the square number the user places on the course. It is
  * always attached to one obstacle and one of its anchor nodes (US-042):
- * the dashed line links the number to that node, and the trajectory
- * between two consecutive waypoints runs from the attached node of the
- * first one to the attached node of the second one.
+ * the dashed line links the number to that node. The attached node is the
+ * obstacle entry; the next trajectory starts at the opposite (outgoing)
+ * node and ends at the following waypoint's attached node.
  *
  * Follow-the-obstacle model: the waypoint stores its position RELATIVE to
  * the obstacle center, in the obstacle LOCAL px frame (post-ratio,
@@ -29,13 +29,10 @@ export interface Waypoint {
   relX: number;
   relY: number;
   /**
-   * Control-point offset from the ATTACHED NODE, in obstacle local px
-   * (un-rotated). When absent, the default control point is used: it
-   * extends from the node in the outward perpendicular direction
-   * (see trajectoryGeometry.ts). Stored per waypoint: each attachment
-   * node owns one control point, so a trajectory between two consecutive
-   * waypoints is the cubic Bezier joining their nodes through their
-   * control points.
+   * Local control-point offset, in obstacle local px (un-rotated). It is
+   * applied at the attached node for the incoming curve and at the
+   * opposite node for the outgoing curve. When absent, each control point
+   * extends outward from its corresponding node (see trajectoryGeometry.ts).
    */
   ctrlRelX?: number;
   ctrlRelY?: number;
@@ -43,9 +40,8 @@ export interface Waypoint {
 
 /**
  * A derived trajectory segment between two consecutive waypoints (number N
- * to number N + 1): a cubic Bezier starting at the attached node of the
- * first waypoint, ending at the attached node of the second one, shaped by
- * the two control points.
+ * to number N + 1): a cubic Bezier starting at the node opposite the first
+ * waypoint's attachment and ending at the attached node of the second one.
  */
 export interface TrajectorySegment {
   /** Waypoint id the segment starts from (number N). */
