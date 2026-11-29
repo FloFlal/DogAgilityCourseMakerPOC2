@@ -10,13 +10,14 @@ import {
     selectFieldWidthMeters,
     selectImportError,
     selectSelectedId,
+    selectWaypointCount,
 } from '../store/selectors';
-import { Trash2, Download, Upload, AlertTriangle, X } from 'lucide-react';
+import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X } from 'lucide-react';
 import { LanguageSwitcher } from './languageSwitcher';
 import { EXPORT_FILENAME } from '../constants/canvasDefaults';
 import { AFrameIcon, DogWalkIcon, JumpIcon, LongJumpIcon, OxerIcon, SemiWeavePolsIcon, SeesawIcon, TireIcon, TunnelIcon, WeavePolsIcon } from './obstacleIcons';
 import { CollapsibleSection } from './collapsibleSection';
-import type { ObstacleType } from '../types/obstacleTypes';
+import type { ObstacleType, ToolSelection } from '../types/obstacleTypes';
 
 /** Props of {@link FieldNumberInput} (US-037). */
 interface FieldNumberInputProps {
@@ -123,6 +124,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     const cellSizeMeters = useDrawingStore(selectCellSizeMeters);
     const setCellSizeMeters = useDrawingStore((state) => state.setCellSizeMeters);
     const deleteShape = useDrawingStore((state) => state.deleteShape);
+    // Numbered waypoints (US-043): count for the delete-all button state.
+    const waypointCount = useDrawingStore(selectWaypointCount);
+    const deleteAllWaypoints = useDrawingStore((state) => state.deleteAllWaypoints);
     const exportToJson = useDrawingStore((state) => state.exportToJson);
     const importFromJson = useDrawingStore((state) => state.importFromJson);
     const importError = useDrawingStore(selectImportError);
@@ -168,20 +172,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
         e.target.value = '';
     };
 
-    const setShapeType = (type: ObstacleType): void => {
-        // Arms the requested tool; clicking the active tool again deselects it.
-        // The store deselects the current obstacle as soon as a tool is armed.
-        const arming = currentShapeType !== type;
-        setCurrentShapeType(currentShapeType === type ? null : type);
+    /** Arms the requested tool (obstacle or trajectory tool, US-043);
+     * clicking the active tool again deselects it. The store deselects the
+     * current obstacle as soon as a tool is armed. */
+    const armTool = (tool: ToolSelection): void => {
+        const arming = currentShapeType !== tool;
+        setCurrentShapeType(currentShapeType === tool ? null : tool);
         // US-038: on tablet / mobile, arming a placement tool closes the
-        // overlay menu so the user can start placing obstacles right away.
-        // Disarming (tapping the active tool again) means the user wants to
-        // do something else, so the menu stays open; the other sections are
+        // overlay menu so the user can start placing right away. Disarming
+        // (tapping the active tool again) means the user wants to do
+        // something else, so the menu stays open; the other sections are
         // not linked to course drawing and never close it.
         if (arming && onClose) onClose();
     };
 
-    const toolButtonClass = (type: ObstacleType): string =>
+    const setShapeType = (type: ObstacleType): void => armTool(type);
+
+    const toolButtonClass = (type: ToolSelection): string =>
         `flex items-center gap-2 p-3 rounded-lg border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
         currentShapeType === type ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-700 border-slate-600 text-slate-300 hover:bg-slate-600'}`;
 
@@ -352,6 +359,38 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                                 <TunnelIcon /> {t(`sidebar.${type}`)}
                             </button>
                         ))}
+                    </div>
+
+                    {/* Trajectory tools (US-043): number placement (add and
+                        move the numbers) and trajectory adjustment (shows
+                        the anchor nodes and lets the user drag the Bezier
+                        control points), plus the delete-all-numbers button. */}
+                    <div role="group" aria-label={t('sidebar.trajectoryGroup')} className="mt-2 flex flex-col gap-2">
+                        <button
+                            type="button"
+                            onClick={() => armTool('waypoint')}
+                            aria-pressed={currentShapeType === 'waypoint'}
+                            className={toolButtonClass('waypoint')}
+                        >
+                            <Waypoints size={18} aria-hidden="true" /> {t('sidebar.waypointTool')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => armTool('trajectory')}
+                            aria-pressed={currentShapeType === 'trajectory'}
+                            className={toolButtonClass('trajectory')}
+                        >
+                            <Spline size={18} aria-hidden="true" /> {t('sidebar.trajectoryTool')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={deleteAllWaypoints}
+                            disabled={waypointCount === 0}
+                            aria-label={t('sidebar.deleteAllWaypointsAria')}
+                            className="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-slate-600 bg-slate-700 text-sm font-medium text-slate-300 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                        >
+                            <Trash2 size={16} aria-hidden="true" /> {t('sidebar.deleteAllWaypoints')}
+                        </button>
                     </div>
                 </CollapsibleSection>
 

@@ -35,7 +35,7 @@ describe('Course Schema Validation', () => {
             const result = validateCourseData(validJson);
             expect(result.success).toBe(true);
             expect(result.data).toBeDefined();
-            expect(result.data?.length).toBe(2);
+            expect(result.data?.obstacles.length).toBe(2);
             expect(result.error).toBeUndefined();
         });
 
@@ -46,8 +46,8 @@ describe('Course Schema Validation', () => {
             expect(result.error?.code).toBe('import.errors.invalidJson');
         });
 
-        it('should reject non-array data', () => {
-            const nonArrayJson = JSON.stringify({ obstacles: [] });
+        it('should reject data that is neither an array nor a course object', () => {
+            const nonArrayJson = JSON.stringify('just a string');
             const result = validateCourseData(nonArrayJson);
             expect(result.success).toBe(false);
             expect(result.error?.code).toBe('import.errors.invalidFormat');
@@ -265,7 +265,7 @@ describe('Course Schema Validation', () => {
             const result = validateCourseData(tunnelJson);
 
             expect(result.success).toBe(true);
-            expect(result.data?.[0].points).toHaveLength(3);
+            expect(result.data?.obstacles[0]?.points).toHaveLength(3);
         });
 
         it('should keep legacy obstacles without points valid', () => {
@@ -285,7 +285,7 @@ describe('Course Schema Validation', () => {
             const result = validateCourseData(legacyJson);
 
             expect(result.success).toBe(true);
-            expect(result.data?.[0].points).toBeUndefined();
+            expect(result.data?.obstacles[0]?.points).toBeUndefined();
         });
 
         it('should reject non-finite point coordinates', () => {

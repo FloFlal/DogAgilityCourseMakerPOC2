@@ -59,6 +59,27 @@ export const GRID_STROKE = '#000';
 /** Grid opacity (dark and visible on the light background). */
 export const GRID_OPACITY = 0.3;
 
+// Trajectory feature (US-043): visual constants of the numbered waypoints
+// and of the automatic Bezier trajectories.
+/** Side of the square waypoint marker, in px. */
+export const WAYPOINT_SQUARE_PX = 30;
+/** Fill color of the waypoint square (near-black, readable on the sheet). */
+export const WAYPOINT_FILL_COLOR = '#111827';
+/** Color of the waypoint number. */
+export const WAYPOINT_TEXT_COLOR = '#FFFFFF';
+/** Font size of the waypoint number, in px. */
+export const WAYPOINT_FONT_SIZE = 16;
+/** Color of the dashed line linking a number to its attachment node. */
+export const WAYPOINT_DASH_COLOR = '#6B7280';
+/** Dash pattern of the number-to-node line, in px. */
+export const WAYPOINT_DASH_PATTERN = [6, 4];
+/** Stroke color of the automatic trajectory curves. */
+export const TRAJECTORY_COLOR = '#DC2626';
+/** Stroke width of the automatic trajectory curves, in px. */
+export const TRAJECTORY_STROKE_WIDTH = 3;
+/** Default length of a Bezier control point, from its node, in px (1 m). */
+export const TRAJECTORY_CONTROL_LENGTH_PX = METERS_TO_PX;
+
 /** Minimum size (px) allowed by the Transformer. */
 export const MIN_OBSTACLE_SIZE = 10;
 

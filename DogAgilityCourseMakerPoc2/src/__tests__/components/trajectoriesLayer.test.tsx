@@ -1,0 +1,153 @@
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { TrajectoriesLayer } from '../../components/canvas/trajectoriesLayer';
+import { useDrawingStore } from '../../store/useDrawingStore';
+import type { Obstacle } from '../../types/obstacleTypes';
+import type { Waypoint } from '../../types/trajectoryTypes';
+
+vi.mock('react-konva', async () => await import('./../mocks/reactKonva'));
+
+const UUID_A = '11111111-1111-4111-8111-111111111111';
+
+const makeObstacle = (id: string, x: number): Obstacle => ({
+    id,
+    type: 'jump',
+    x,
+    y: 400,
+    width: 16,
+    height: 92,
+    fill: '#1155FF',
+    rotation: 0,
+});
+
+const makeWaypoint = (id: string, overrides: Partial<Waypoint> = {}): Waypoint => ({
+    id,
+    obstacleId: UUID_A,
+    node: 'entry',
+    relX: -50,
+    relY: 0,
+    ...overrides,
+});
+
+const renderLayer = (): ReturnType<typeof render> => render(<TrajectoriesLayer />);
+
+const getLinesByPoints = (container: HTMLElement, prefix: string): Element[] =>
+    Array.from(container.querySelectorAll('[data-testid="konva-line"]')).filter((line) =>
+        (line.getAttribute('data-points') ?? '').startsWith(prefix),
+    );
+
+describe('TrajectoriesLayer (US-043)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [makeObstacle(UUID_A, 500)],
+            waypoints: [],
+            selectedWaypointId: null,
+            selectedId: null,
+            currentShapeType: null,
+        });
+    });
+
+    it('renders the number square with its number at the derived world position', () => {
+        useDrawingStore.setState({ waypoints: [makeWaypoint('w1', { relX: -50 })] });
+
+        const { container, getByTestId } = renderLayer();
+
+        // World position: 500 - 50 = 450, y 400.
+        const group = container.querySelector('[data-id="w1"]');
+
+        expect(group?.getAttribute('data-x')).toBe('450');
+        expect(group?.getAttribute('data-y')).toBe('400');
+
+        const square = getByTestId('konva-rect');
+
+        expect(square.getAttribute('data-fill')).toBe('#111827');
+        expect(square.getAttribute('data-width')).toBe('30');
+
+        // Waypoint index 0 renders as number 1.
+        expect(getByTestId('konva-text').getAttribute('data-text')).toBe('1');
+    });
+
+    it('renders the dashed line between the number and its attachment node', () => {
+        useDrawingStore.setState({ waypoints: [makeWaypoint('w1', { node: 'entry', relX: -50 })] });
+
+        const { container } = renderLayer();
+
+        // A entry node sits at (492, 400); the number at (450, 400).
+        const links = getLinesByPoints(container, '[450,400,492,400]');
+
+        expect(links).toHaveLength(1);
+    });
+
+    it('renders the automatic Bezier trajectory between consecutive numbers', () => {
+        useDrawingStore.setState({
+            waypoints: [
+                makeWaypoint('w1', { node: 'exit', relX: 20 }),
+                makeWaypoint('w2', { node: 'entry', relX: -20 }),
+            ],
+        });
+
+        const { container } = renderLayer();
+
+        // Cubic Bezier from the A exit node (508, 400) to the A entry node
+        // (492, 400) through the default perpendicular control points
+        // (548, 400) and (452, 400).
+        const curves = getLinesByPoints(container, '[508,400,548,400,452,400,492,400]');
+
+        expect(curves).toHaveLength(1);
+    });
+
+    it('shows the anchor nodes and the control handles with the trajectory tool', () => {
+        useDrawingStore.setState({
+            waypoints: [makeWaypoint('w1', { node: 'entry', relX: -50, ctrlRelX: 10, ctrlRelY: 20 })],
+            currentShapeType: 'trajectory',
+        });
+
+        const { container } = renderLayer();
+
+        // Two anchor nodes for the single jump obstacle.
+        const circles = Array.from(container.querySelectorAll('[data-testid="konva-circle"]'));
+        const nodes = circles.filter((c) => c.getAttribute('data-x') === '492' || c.getAttribute('data-x') === '508');
+
+        expect(nodes.length).toBe(2);
+
+        // The control handle sits at the node + the stored offset:
+        // entry node (492, 400) + (10, 20) = (502, 420).
+        const handles = circles.filter((c) => c.getAttribute('data-x') === '502' && c.getAttribute('data-y') === '420');
+
+        expect(handles).toHaveLength(1);
+    });
+
+    it('does not show the control handles without the trajectory tool', () => {
+        useDrawingStore.setState({ waypoints: [makeWaypoint('w1')] });
+
+        const { container } = renderLayer();
+
+        expect(container.querySelectorAll('[data-testid="konva-circle"]')).toHaveLength(0);
+    });
+
+    it('moves the number and recomputes the attachment on drag', () => {
+        useDrawingStore.setState({ waypoints: [makeWaypoint('w1')], currentShapeType: 'waypoint' });
+
+        const { getByTestId } = renderLayer();
+
+        // The react-konva mock wraps onDragMove with a fixed target (7, 14).
+        fireEvent.drag(getByTestId('konva-group'));
+
+        const waypoint = useDrawingStore.getState().waypoints[0];
+
+        // World position (7, 14) -> offset from the obstacle center
+        // (500, 400): (-493, -386).
+        expect(waypoint.relX).toBe(-493);
+        expect(waypoint.relY).toBe(-386);
+    });
+
+    it('selects the number on click', () => {
+        useDrawingStore.setState({ waypoints: [makeWaypoint('w1')], currentShapeType: 'waypoint' });
+
+        const { getByTestId } = renderLayer();
+
+        fireEvent.click(getByTestId('konva-group'));
+
+        expect(useDrawingStore.getState().selectedWaypointId).toBe('w1');
+    });
+});

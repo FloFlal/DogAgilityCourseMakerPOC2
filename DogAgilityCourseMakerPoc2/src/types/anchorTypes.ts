@@ -4,6 +4,9 @@
  * feature (US-043: numbered waypoints and Bezier curves).
  */
 
+/** Role of an anchor node: start or end of the obstacle travel axis. */
+export type AnchorRole = 'entry' | 'exit';
+
 /** A trajectory attachment point on an obstacle, in world canvas px. */
 export interface AnchorNode {
   x: number;

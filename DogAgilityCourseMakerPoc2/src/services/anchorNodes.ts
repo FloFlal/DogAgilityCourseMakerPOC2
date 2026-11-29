@@ -69,8 +69,14 @@ export const isDirectionalType = (type: ObstacleType): boolean => DIRECTIONAL_TY
 const weaveGateOffset = (poleCount: number, poleSpacing: number): number =>
     ((poleCount - 1) * poleSpacing) / 2 - poleSpacing / 2;
 
-/** Local (cm, pre-ratio) entry and exit points of an obstacle, centered on (0, 0). */
-const getLocalAnchors = (obstacle: Obstacle): { entry: TunnelPoint; exit: TunnelPoint } => {
+/**
+ * Local (cm, pre-ratio) entry and exit points of an obstacle, centered on
+ * (0, 0). Exported for the trajectory geometry (US-043): the default
+ * control points extend from the nodes along the obstacle local frame.
+ * @param obstacle - the obstacle placed on the canvas
+ * @returns the local entry and exit points, in cm
+ */
+export const getLocalAnchors = (obstacle: Obstacle): { entry: TunnelPoint; exit: TunnelPoint } => {
     switch (obstacle.type) {
         case 'jump':
             return {

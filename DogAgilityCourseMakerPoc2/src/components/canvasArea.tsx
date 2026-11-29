@@ -11,6 +11,7 @@ import {
 } from '../constants/canvasDefaults';
 import {
     selectCellSizeMeters,
+    selectCurrentShapeType,
     selectFieldLengthMeters,
     selectFieldWidthMeters,
     selectObstacles,
@@ -22,6 +23,7 @@ import { useObstacleDrag } from '../hooks/useObstacleDrag';
 import { useObstacleTransform } from '../hooks/useObstacleTransform';
 import { GridLayer } from './canvas/gridLayer';
 import { ObstaclesLayer } from './canvas/obstaclesLayer';
+import { TrajectoriesLayer } from './canvas/trajectoriesLayer';
 import { TransformerComponent } from './canvas/transformerComponent';
 import { StatusBar } from './statusBar';
 import type { KonvaMouseEvent, KonvaTouchEvent, KonvaWheelEvent, TunnelPoint } from '../types/obstacleTypes';
@@ -39,6 +41,10 @@ export const CanvasArea: React.FC = () => {
     const selectedId = useDrawingStore(selectSelectedId);
     const setSelectedId = useDrawingStore((state) => state.setSelectedId);
     const addShape = useDrawingStore((state) => state.addShape);
+    // US-043: the armed tool decides what a background click does
+    // (place an obstacle, or place a course number).
+    const currentShapeType = useDrawingStore(selectCurrentShapeType);
+    const addWaypoint = useDrawingStore((state) => state.addWaypoint);
     // Field and grid cell (US-033): both live in the field slice, in meters.
     const fieldWidthMeters = useDrawingStore(selectFieldWidthMeters);
     const fieldLengthMeters = useDrawingStore(selectFieldLengthMeters);
@@ -135,13 +141,18 @@ export const CanvasArea: React.FC = () => {
         // Only the left button places an obstacle (middle button pans).
         if (e.evt.button !== 0) return;
 
-        // Background click: place the current tool (no-op with no active tool).
-        // Deselection goes through clicking an obstacle or pressing Escape.
-        // World coordinates: the pointer position is converted through the
-        // stage transform so placement stays correct while panned.
+        // Background click: place the current tool (no-op with no active
+        // tool; a number with the waypoint tool, US-043). Deselection goes
+        // through clicking an obstacle or pressing Escape. World
+        // coordinates: the pointer position is converted through the stage
+        // transform so placement stays correct while panned.
         const pointer = stageRef.current?.getRelativePointerPosition();
 
-        if (pointer) {
+        if (!pointer) return;
+
+        if (currentShapeType === 'waypoint') {
+            addWaypoint(pointer.x, pointer.y);
+        } else {
             addShape(pointer.x, pointer.y);
         }
     };
@@ -205,6 +216,11 @@ export const CanvasArea: React.FC = () => {
                     onTransformEnd={handleTransformEnd}
                     onPointsChange={handlePointsChange}
                 />
+
+                {/* Numbered waypoints + Bezier trajectories (US-043), above
+                    the obstacles; not listening unless a trajectory tool is
+                    armed, so obstacle interactions are unaffected. */}
+                <TrajectoriesLayer />
 
                 {/*The component that surround the obstacle*/}
                 <TransformerComponent selectedId={selectedId} />

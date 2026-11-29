@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import type { ObstacleType } from '../../types/obstacleTypes';
+import type { ToolSelection } from '../../types/obstacleTypes';
 import { DEFAULT_OBSTACLE_PRIMARY_COLOR, DEFAULT_OBSTACLE_SECONDARY_COLOR } from '../../constants/canvasDefaults';
 import { loadStoredColors, saveStoredColors } from '../../services/colorStorage';
 import type { DrawingState } from '../storeTypes';
@@ -18,12 +18,15 @@ export interface ToolSlice {
     primaryColor: string;
     /** Global secondary obstacle color (details, contact zones). */
     secondaryColor: string;
-    /** Active placement tool: `null` means "no tool" (nothing placed on click). */
-    currentShapeType: ObstacleType | null;
+    /** Active tool: `null` means "no tool" (nothing happens on click).
+     * US-043: besides the obstacle types, the trajectory tools 'waypoint'
+     * (place / move numbers) and 'trajectory' (adjust the Bezier control
+     * points) can be armed. */
+    currentShapeType: ToolSelection | null;
 
     setPrimaryColor: (color: string) => void;
     setSecondaryColor: (color: string) => void;
-    setCurrentShapeType: (type: ObstacleType | null) => void;
+    setCurrentShapeType: (type: ToolSelection | null) => void;
 }
 
 /**
@@ -57,12 +60,14 @@ export const createToolSlice: StateCreator<DrawingState, [], [], ToolSlice> = (s
             });
         },
 
-        setCurrentShapeType: (type: ObstacleType | null): void => {
+        setCurrentShapeType: (type: ToolSelection | null): void => {
             set((state) => ({
                 currentShapeType: type,
                 // Arming the tool deselects the current obstacle: tool and
                 // selection are mutually exclusive.
                 selectedId: type !== null ? null : state.selectedId,
+                // Arming any tool also deselects a selected number (US-043).
+                selectedWaypointId: type !== null ? null : state.selectedWaypointId,
             }));
         },
     };

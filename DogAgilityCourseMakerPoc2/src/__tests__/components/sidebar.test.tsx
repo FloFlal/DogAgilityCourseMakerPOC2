@@ -394,3 +394,64 @@ describe('Sidebar field section (US-033)', () => {
         expect(useDrawingStore.getState().fieldWidthMeters).toBe(25);
     });
 });
+
+describe('Sidebar trajectory tools (US-043)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            waypoints: [],
+            selectedWaypointId: null,
+            selectedId: null,
+            currentShapeType: null,
+            importError: null,
+        });
+    });
+
+    it('offers the number placement and trajectory adjustment tools', () => {
+        render(<Sidebar />);
+
+        expect(screen.getByRole('button', { name: 'Numéros du parcours' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /ajustement des trajectoires/i })).toBeTruthy();
+    });
+
+    it('arms the waypoint tool on click', () => {
+        render(<Sidebar />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Numéros du parcours' }));
+
+        expect(useDrawingStore.getState().currentShapeType).toBe('waypoint');
+        expect(screen.getByRole('button', { name: 'Numéros du parcours' }).getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('arms the trajectory adjustment tool on click', () => {
+        render(<Sidebar />);
+
+        fireEvent.click(screen.getByRole('button', { name: /ajustement des trajectoires/i }));
+
+        expect(useDrawingStore.getState().currentShapeType).toBe('trajectory');
+        expect(screen.getByRole('button', { name: /ajustement des trajectoires/i }).getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('disables the delete-all button when there is no number', () => {
+        render(<Sidebar />);
+
+        expect(
+            (screen.getByRole('button', { name: /supprimer tous les numéros/i }) as HTMLButtonElement).disabled,
+        ).toBe(true);
+    });
+
+    it('deletes every number when the delete-all button is clicked', () => {
+        useDrawingStore.setState({
+            waypoints: [
+                { id: 'w1', obstacleId: 'o1', node: 'entry', relX: 0, relY: 0 },
+                { id: 'w2', obstacleId: 'o1', node: 'exit', relX: 10, relY: 0 },
+            ],
+        });
+
+        render(<Sidebar />);
+
+        fireEvent.click(screen.getByRole('button', { name: /supprimer tous les numéros/i }));
+
+        expect(useDrawingStore.getState().waypoints).toHaveLength(0);
+    });
+});

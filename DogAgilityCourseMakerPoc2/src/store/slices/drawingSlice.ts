@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand';
+import { isObstacleTool } from '../../types/obstacleTypes';
 import type { Obstacle } from '../../types/obstacleTypes';
 import { cellSizePx, isTunnelType, OBSTACLE_SIZES, TUNNEL_LENGTHS_BY_TYPE } from '../../constants/canvasDefaults';
 import { createStraightChain } from '../../services/tunnelChain';
@@ -37,8 +38,9 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
         // it stores the global primary color (US-036).
         const { cellSizeMeters, primaryColor, currentShapeType } = get();
 
-        // No active tool: clicking the background places nothing.
-        if (currentShapeType === null) return;
+        // No active tool, or a trajectory tool armed (US-043): clicking
+        // the background places nothing.
+        if (!isObstacleTool(currentShapeType)) return;
 
         // Regulation dimensions per type (canvasDefaults); types
         // without a dedicated component (US-017+) fall back to the grid size.
@@ -92,6 +94,10 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
         set((state) => ({
             obstacles: state.obstacles.filter((shape: Obstacle) => shape.id !== id),
             selectedId: state.selectedId === id ? null : state.selectedId,
+            // US-043: the numbers attached to a deleted obstacle lose their
+            // support, so they are deleted with it (the others renumber by
+            // array order, see the trajectory slice).
+            waypoints: state.waypoints.filter((waypoint) => waypoint.obstacleId !== id),
         }));
     },
 
@@ -101,6 +107,8 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
             // Selecting an obstacle disarms the placement tool: tool and
             // selection are mutually exclusive.
             currentShapeType: id !== null ? null : state.currentShapeType,
+            // US-043: selecting an obstacle deselects a selected number.
+            selectedWaypointId: id !== null ? null : state.selectedWaypointId,
         }));
     },
 });
