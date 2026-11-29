@@ -33,12 +33,14 @@ describe('CanvasArea', () => {
         expect(screen.getByTestId('konva-transformer')).toBeTruthy();
     });
 
-    it('applique le fond clair de la feuille de plan (CANVAS_BACKGROUND)', () => {
+    it('applique le fond gris du support autour de la feuille (US-034)', () => {
         render(<CanvasArea />);
 
         const zone = screen.getByRole('group');
 
-        expect(zone.style.backgroundColor).toBe('rgb(248, 250, 252)');
+        // #ccdae9 (FIELD_SUPPORT_COLOR): the near-white sheet itself is
+        // drawn by the GridLayer, on top of this gray support.
+        expect(zone.style.backgroundColor).toBe('rgb(204, 218, 233)');
     });
 
     it("rend l'obstacle du store avec son identifiant", () => {

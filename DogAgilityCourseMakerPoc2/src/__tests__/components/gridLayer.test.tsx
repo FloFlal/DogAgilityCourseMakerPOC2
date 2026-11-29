@@ -86,7 +86,7 @@ describe('GridLayer (US-033 field)', () => {
     it('suit la taille de cellule (metres entiers) pour la grille et les cotes', () => {
         // 4 m x 3 m field with 2 m cells: 3 vertical lines, 2 horizontal lines,
         // labels every 2 m.
-        render(<GridLayer fieldX={60} fieldY={60} fieldWidth={160} fieldHeight={120} cellPx={80} />);
+        render(<GridLayer fieldX={60} fieldY={60} fieldWidth={160} fieldHeight={120} cellPx={80} worldWidth={280} worldHeight={240} />);
 
         const lines = screen.getAllByTestId('konva-line');
         expect(lines).toHaveLength(5);
