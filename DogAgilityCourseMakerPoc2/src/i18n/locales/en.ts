@@ -80,6 +80,7 @@ export const en = {
             count: 'Obstacles: {{count}}',
             type: 'Selected: {{type}}',
             position: 'x {{x}} px — y {{y}} px',
+            length: 'Course length: {{length}} m',
         },
         // Course import errors: the schema/service return codes (A5 review),
         // the UI translates them in the current language.

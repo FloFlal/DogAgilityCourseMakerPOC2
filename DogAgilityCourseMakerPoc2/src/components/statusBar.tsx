@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDrawingStore } from '../store/useDrawingStore';
-import { selectObstacleCount, selectSelectedObstacle } from '../store/selectors';
+import { selectEstimatedCourseLength, selectObstacleCount, selectSelectedObstacle, selectWaypointCount } from '../store/selectors';
 
 /**
  * Information banner at the bottom of the drawing area (US-029): reports
@@ -16,6 +16,8 @@ export const StatusBar: React.FC = () => {
     // Atomic selectors: each piece of information is subscribed individually
     const count = useDrawingStore(selectObstacleCount);
     const selected = useDrawingStore(selectSelectedObstacle);
+    const waypointCount = useDrawingStore(selectWaypointCount);
+    const courseLength = useDrawingStore(selectEstimatedCourseLength);
 
     return (
         <div
@@ -24,6 +26,11 @@ export const StatusBar: React.FC = () => {
             className="absolute bottom-0 left-0 right-0 z-10 flex items-center gap-6 px-4 py-1.5 bg-slate-800 text-slate-300 text-xs border-t border-slate-700"
         >
             <span data-testid="status-count">{t('statusBar.count', { count })}</span>
+            {waypointCount > 0 && (
+                <span data-testid="status-length">
+                    {t('statusBar.length', { length: Math.round(courseLength) })}
+                </span>
+            )}
             {selected && (
                 <span data-testid="status-selected">
                     {t('statusBar.type', { type: t(`obstacles.${selected.type}`) })}

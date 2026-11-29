@@ -6,6 +6,7 @@ import type { TrajectorySegment, Waypoint } from '../types/trajectoryTypes';
 import type { ImportError } from '../schemas/courseSchema';
 import { getAnchorNodes } from '../services/anchorNodes';
 import { buildTrajectorySegments } from '../services/trajectoryGeometry';
+import { estimateCourseLength } from '../services/courseLength';
 
 /**
  * Store selectors: to be used with `useDrawingStore(selector)`.
@@ -117,4 +118,19 @@ export const selectTrajectorySegments = createSelector(
     selectWaypoints,
     selectObstacles,
     (waypoints, obstacles): TrajectorySegment[] => buildTrajectorySegments(waypoints, obstacles),
+);
+
+/**
+ * Memoized selector: the estimated course length in meters (US-044):
+ * traversal lengths (FCI dimensions) of every numbered obstacle plus the
+ * approximated length of every derived Bezier trajectory. Fully derived
+ * data: recomputed only when the obstacles or the waypoints (positions,
+ * control points) change, so the status bar updates live.
+ * @param state - the store state
+ * @returns the estimated course length in meters (unrounded)
+ */
+export const selectEstimatedCourseLength = createSelector(
+    selectWaypoints,
+    selectObstacles,
+    (waypoints, obstacles): number => estimateCourseLength(waypoints, obstacles),
 );
