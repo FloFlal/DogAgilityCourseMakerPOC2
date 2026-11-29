@@ -213,6 +213,51 @@ describe('Sidebar accessibilité', () => {
     });
 });
 
+describe('Sidebar overlay auto-close (US-038)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            selectedId: null,
+            currentShapeType: null,
+            importError: null,
+        });
+    });
+
+    it('closing the menu is requested only when a tool is armed', () => {
+        const onClose = vi.fn();
+        useDrawingStore.setState({ currentShapeType: 'jump' });
+        render(<Sidebar onClose={onClose} />);
+
+        // Disarming the active tool keeps the menu open.
+        fireEvent.click(screen.getByRole('button', { name: /haie/i }));
+        expect(useDrawingStore.getState().currentShapeType).toBeNull();
+        expect(onClose).not.toHaveBeenCalled();
+
+        // Arming a tool closes the menu.
+        fireEvent.click(screen.getByRole('button', { name: /bascule/i }));
+        expect(useDrawingStore.getState().currentShapeType).toBe('seesaw');
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('changing from one tool to another closes the menu once', () => {
+        const onClose = vi.fn();
+        useDrawingStore.setState({ currentShapeType: 'tunnel5m' });
+        render(<Sidebar onClose={onClose} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /tunnel 3 m/i }));
+
+        expect(useDrawingStore.getState().currentShapeType).toBe('tunnel3m');
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('the menu stays open when no onClose handler is provided (desktop)', () => {
+        render(<Sidebar />);
+
+        expect(() => fireEvent.click(screen.getByRole('button', { name: /bascule/i }))).not.toThrow();
+        expect(useDrawingStore.getState().currentShapeType).toBe('seesaw');
+    });
+});
+
 describe('Sidebar field section (US-033)', () => {
     beforeEach(() => {
         useDrawingStore.setState({

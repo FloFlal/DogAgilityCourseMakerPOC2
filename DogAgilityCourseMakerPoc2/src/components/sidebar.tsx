@@ -165,7 +165,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     const setShapeType = (type: ObstacleType): void => {
         // Arms the requested tool; clicking the active tool again deselects it.
         // The store deselects the current obstacle as soon as a tool is armed.
+        const arming = currentShapeType !== type;
         setCurrentShapeType(currentShapeType === type ? null : type);
+        // US-038: on tablet / mobile, arming a placement tool closes the
+        // overlay menu so the user can start placing obstacles right away.
+        // Disarming (tapping the active tool again) means the user wants to
+        // do something else, so the menu stays open; the other sections are
+        // not linked to course drawing and never close it.
+        if (arming && onClose) onClose();
     };
 
     const toolButtonClass = (type: ObstacleType): string =>
