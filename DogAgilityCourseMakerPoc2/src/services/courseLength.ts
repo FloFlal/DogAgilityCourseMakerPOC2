@@ -3,8 +3,8 @@ import {
     TUNNEL_LENGTHS_BY_TYPE,
     isTunnelType,
 } from '../constants/canvasDefaults';
-import { getAnchorNodes, getLocalAnchors } from './anchorNodes';
-import { getControlWorldPosition } from './trajectoryGeometry';
+import { getLocalAnchors } from './anchorNodes';
+import { buildTrajectorySegments } from './trajectoryGeometry';
 import type { Obstacle } from '../types/obstacleTypes';
 import type { Waypoint } from '../types/trajectoryTypes';
 
@@ -99,33 +99,9 @@ export function estimateCourseLength(waypoints: Waypoint[], obstacles: Obstacle[
         if (obstacle) total += getObstacleTraversalLength(obstacle);
     }
 
-    for (let i = 0; i < waypoints.length - 1; i++) {
-        const from = waypoints[i];
-        const to = waypoints[i + 1];
-        const fromObstacle = byId.get(from.obstacleId);
-        const toObstacle = byId.get(to.obstacleId);
-
-        if (!fromObstacle || !toObstacle) continue;
-
-        total += estimateBezierLength(
-            buildSegmentPoints(from, fromObstacle, to, toObstacle),
-        ) / METERS_TO_PX;
+    for (const segment of buildTrajectorySegments(waypoints, obstacles)) {
+        total += estimateBezierLength(segment.points) / METERS_TO_PX;
     }
 
     return total;
-}
-
-/** Rebuilds the world-space Bezier points of the segment between two waypoints. */
-function buildSegmentPoints(
-    from: Waypoint,
-    fromObstacle: Obstacle,
-    to: Waypoint,
-    toObstacle: Obstacle,
-): number[] {
-    const p0 = getAnchorNodes(fromObstacle)[from.node];
-    const p1 = getControlWorldPosition(from, fromObstacle);
-    const p2 = getControlWorldPosition(to, toObstacle);
-    const p3 = getAnchorNodes(toObstacle)[to.node];
-
-    return [p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, p3.x, p3.y];
 }

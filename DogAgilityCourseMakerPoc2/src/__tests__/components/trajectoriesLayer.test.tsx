@@ -80,18 +80,17 @@ describe('TrajectoriesLayer (US-043)', () => {
 
     it('renders the automatic Bezier trajectory between consecutive numbers', () => {
         useDrawingStore.setState({
+            obstacles: [makeObstacle(UUID_A, 500), makeObstacle('obstacle-b', 700)],
             waypoints: [
-                makeWaypoint('w1', { node: 'exit', relX: 20 }),
-                makeWaypoint('w2', { node: 'entry', relX: -20 }),
+                makeWaypoint('w1', { node: 'entry', relX: -20 }),
+                makeWaypoint('w2', { obstacleId: 'obstacle-b', node: 'entry', relX: -20 }),
             ],
         });
 
         const { container } = renderLayer();
 
-        // Cubic Bezier from the A exit node (508, 400) to the A entry node
-        // (492, 400) through the default perpendicular control points
-        // (548, 400) and (452, 400).
-        const curves = getLinesByPoints(container, '[508,400,548,400,452,400,492,400]');
+        // The curve starts at A's exit and enters B at the node number 2 is attached to.
+        const curves = getLinesByPoints(container, '[508,400,548,400,652,400,692,400]');
 
         expect(curves).toHaveLength(1);
     });

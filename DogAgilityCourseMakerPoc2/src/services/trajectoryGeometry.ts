@@ -117,7 +117,11 @@ export function findNearestAttachment(
  * @param obstacle - the attached obstacle
  * @returns the control offset in obstacle local px (un-rotated)
  */
-export function getDefaultControlOffset(waypoint: Waypoint, obstacle: Obstacle): { x: number; y: number } {
+export function getDefaultControlOffset(
+    waypoint: Waypoint,
+    obstacle: Obstacle,
+    node: Waypoint['node'] = waypoint.node,
+): { x: number; y: number } {
     // Outward unit direction, in obstacle local px.
     let direction: { x: number; y: number };
 
@@ -126,18 +130,18 @@ export function getDefaultControlOffset(waypoint: Waypoint, obstacle: Obstacle):
         // tunnel body (straight-chain fallback when the joints are missing).
         const joints = obstacle.points
             ?? createStraightChain(TUNNEL_LENGTHS_BY_TYPE[obstacle.type as keyof typeof TUNNEL_LENGTHS_BY_TYPE]);
-        const tip = waypoint.node === 'entry' ? joints[0] : joints[joints.length - 1];
-        const inner = waypoint.node === 'entry' ? joints[1] : joints[joints.length - 2];
+        const tip = node === 'entry' ? joints[0] : joints[joints.length - 1];
+        const inner = node === 'entry' ? joints[1] : joints[joints.length - 2];
         const dx = (tip.x - inner.x) / OBSTACLE_RATIO;
         const dy = (tip.y - inner.y) / OBSTACLE_RATIO;
         const length = Math.hypot(dx, dy);
 
-        direction = length > 1e-6 ? { x: dx / length, y: dy / length } : { x: 0, y: waypoint.node === 'entry' ? -1 : 1 };
+        direction = length > 1e-6 ? { x: dx / length, y: dy / length } : { x: 0, y: node === 'entry' ? -1 : 1 };
     } else {
         // Straight obstacles: away from the obstacle center through the
         // node, i.e. the perpendicular of the obstacle side at the node.
         const localAnchors = getLocalAnchors(obstacle);
-        const nodeCm = localAnchors[waypoint.node];
+        const nodeCm = localAnchors[node];
         const nodePx = { x: nodeCm.x / OBSTACLE_RATIO, y: nodeCm.y / OBSTACLE_RATIO };
         const length = Math.hypot(nodePx.x, nodePx.y);
 
@@ -154,14 +158,18 @@ export function getDefaultControlOffset(waypoint: Waypoint, obstacle: Obstacle):
  * @param obstacle - the attached obstacle
  * @returns the world position (canvas px) of the control point
  */
-export function getControlWorldPosition(waypoint: Waypoint, obstacle: Obstacle): { x: number; y: number } {
+export function getControlWorldPosition(
+    waypoint: Waypoint,
+    obstacle: Obstacle,
+    node: Waypoint['node'] = waypoint.node,
+): { x: number; y: number } {
     const offset = waypoint.ctrlRelX !== undefined && waypoint.ctrlRelY !== undefined
         ? { x: waypoint.ctrlRelX, y: waypoint.ctrlRelY }
-        : getDefaultControlOffset(waypoint, obstacle);
+        : getDefaultControlOffset(waypoint, obstacle, node);
     const rotated = rotateFromObstacle(offset, obstacle);
-    const node = getAnchorNodes(obstacle)[waypoint.node];
+    const anchor = getAnchorNodes(obstacle)[node];
 
-    return { x: node.x + rotated.x, y: node.y + rotated.y };
+    return { x: anchor.x + rotated.x, y: anchor.y + rotated.y };
 }
 
 /**
@@ -187,11 +195,11 @@ export function controlOffsetFromWorld(
 
 /**
  * Builds the derived trajectory segments between consecutive waypoints
- * (number N to number N + 1): a cubic Bezier from the attached node of the
- * first waypoint to the attached node of the second one, shaped by the two
- * control points. Only numbered obstacles produce segments (unnumbered
- * obstacles are skipped by design); waypoints whose obstacle disappeared
- * are skipped too.
+ * (number N to number N + 1): a cubic Bezier from the node opposite the
+ * first waypoint's attachment (the obstacle exit) to the second waypoint's
+ * attached node (the obstacle entry), shaped by the two control points.
+ * Only numbered obstacles produce segments (unnumbered obstacles are
+ * skipped by design); waypoints whose obstacle disappeared are skipped too.
  * @param waypoints - the ordered waypoints (array index = number - 1)
  * @param obstacles - the placed obstacles
  * @returns the Bezier segments, in course order
@@ -208,8 +216,9 @@ export function buildTrajectorySegments(waypoints: Waypoint[], obstacles: Obstac
 
         if (!fromObstacle || !toObstacle) continue;
 
-        const p0 = getAnchorNodes(fromObstacle)[from.node];
-        const p1 = getControlWorldPosition(from, fromObstacle);
+        const fromNode = from.node === 'entry' ? 'exit' : 'entry';
+        const p0 = getAnchorNodes(fromObstacle)[fromNode];
+        const p1 = getControlWorldPosition(from, fromObstacle, fromNode);
         const p2 = getControlWorldPosition(to, toObstacle);
         const p3 = getAnchorNodes(toObstacle)[to.node];
 
