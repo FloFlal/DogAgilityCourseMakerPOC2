@@ -1,16 +1,16 @@
-<!-- Template de pull request : la checklist ci-dessous est la référence unique du projet. -->
+<!-- Pull request template: the checklist below is the single source of truth for the project. -->
 
 ## Summary
-<!-- Décrire brièvement les changements et le contexte -->
+<!-- Briefly describe the changes and the context -->
 
 ## Verification
-<!-- Indiquer les commandes ou vérifications exécutées -->
+<!-- List the commands or checks that were run -->
 
-## Checklist de pull request
-- [ ] L'issue concernée est liée (`Closes #<numéro>` dans la description)
-- [ ] `npx vitest run` passe (nouveaux tests inclus dans la couverture)
-- [ ] `npm run lint` : 0 erreur / 0 avertissement
-- [ ] `npm run build` : OK
-- [ ] Les textes visibles sont traduits (fr et en)
-- [ ] Les nouvelles sources exportées sont documentées (JSDoc)
-- [ ] La branche est à jour de `main`
+## Pull request checklist
+- [ ] The related issue is linked (`Closes #<number>` in the description)
+- [ ] `npx vitest run` passes (new tests are included in the coverage)
+- [ ] `npm run lint`: 0 errors / 0 warnings
+- [ ] `npm run build`: OK
+- [ ] Visible texts are translated (fr and en)
+- [ ] Newly exported sources are documented (JSDoc)
+- [ ] The branch is up to date with `main`
