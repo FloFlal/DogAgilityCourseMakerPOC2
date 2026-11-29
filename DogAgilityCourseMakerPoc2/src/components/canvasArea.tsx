@@ -4,9 +4,9 @@ import Konva from 'konva';
 import { useTranslation } from 'react-i18next';
 import { useDrawingStore } from '../store/useDrawingStore';
 import {
-    CANVAS_BACKGROUND,
     cellSizePx,
     FIELD_DEAD_ZONE_PX,
+    FIELD_SUPPORT_COLOR,
     METERS_TO_PX,
 } from '../constants/canvasDefaults';
 import {
@@ -100,11 +100,12 @@ export const CanvasArea: React.FC = () => {
         <div
             ref={canvasRef}
             className="flex-1 h-full min-h-0 relative overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
-            // Light "course-plan sheet" background (US-030): value driven by the
-            // constante CANVAS_BACKGROUND (canvasDefaults.ts).
+            // Gray support background (US-034): the sheet itself is drawn by
+            // the GridLayer; the area outside the "world" (very large viewports)
+            // uses the same support color so the surface looks continuous.
             // touch-action: none (US-026): touch dragging an obstacle must not
             // scroll the page on mobile/tablet.
-            style={{ backgroundColor: CANVAS_BACKGROUND, touchAction: 'none' }}
+            style={{ backgroundColor: FIELD_SUPPORT_COLOR, touchAction: 'none' }}
             tabIndex={0}
             role="group"
             aria-label={t('canvas.groupLabel')}
@@ -135,6 +136,8 @@ export const CanvasArea: React.FC = () => {
                     fieldWidth={fieldWidthMeters * METERS_TO_PX}
                     fieldHeight={fieldLengthMeters * METERS_TO_PX}
                     cellPx={cellSizePx(cellSizeMeters)}
+                    worldWidth={worldWidth}
+                    worldHeight={worldHeight}
                 />
 
                 <ObstaclesLayer

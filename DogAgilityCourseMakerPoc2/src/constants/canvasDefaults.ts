@@ -42,8 +42,15 @@ export const OBSTACLE_PRIMARY_COLOR = '#1155FF';
 /** Secondary color (contact zones and details), readable on the light background. */
 export const OBSTACLE_SECONDARY_COLOR = '#F59E0B';
 
-/** Drawing area background: near-white, like a course-plan sheet. */
+/** Field sheet background: near-white, like a course-plan sheet laid on
+ * the gray support (US-034). */
 export const CANVAS_BACKGROUND = '#F8FAFC';
+/** Color of the support around the field sheet (US-034): the whole area
+ * outside the field rectangle looks like a sheet of paper laid on a gray
+ * table. No shadow is added. The dead zone (60 px) already contains the
+ * rulers: its width is at least twice the ruler label size (about 30 px),
+ * so the labels stay fully on the gray support. */
+export const FIELD_SUPPORT_COLOR = '#ccdae9';
 
 /** Visual style of the grid overlay. */
 export const GRID_STROKE = '#000';

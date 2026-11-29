@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Layer, Line, Rect, Text } from 'react-konva';
-import { GRID_OPACITY, GRID_STROKE, METERS_TO_PX } from '../../constants/canvasDefaults';
+import { CANVAS_BACKGROUND, FIELD_SUPPORT_COLOR, GRID_OPACITY, GRID_STROKE, METERS_TO_PX } from '../../constants/canvasDefaults';
 import type { GridLayerProps } from '../../types/canvasTypes';
 
 /** Ruler label style: dark gray, readable on the light "course-plan" background. */
@@ -14,10 +14,41 @@ const RULER_LABEL_WIDTH = 24;
  * rectangle, the grid lines **inside this rectangle only**, and the
  * dimension rulers (line coordinates in meters, counted from the
  * top-left corner) in the dead zone that always surrounds the field.
+ * Support (US-034): the whole world (field + dead zones) is painted gray,
+ * and the field itself gets a near-white "sheet" fill, like a course plan
+ * laid on a gray table. No shadow is drawn.
  */
-export const GridLayer: React.FC<GridLayerProps> = ({ fieldX, fieldY, fieldWidth, fieldHeight, cellPx }) => {
+export const GridLayer: React.FC<GridLayerProps> = ({ fieldX, fieldY, fieldWidth, fieldHeight, cellPx, worldWidth, worldHeight }) => {
     const content = useMemo((): React.ReactElement[] => {
         const elements: React.ReactElement[] = [];
+
+        // Gray support under everything (US-034): covers the whole world
+        // (field + dead zones) so the area around the sheet looks like a
+        // table surface. The viewport background uses the same color.
+        elements.push(
+            <Rect
+                key="support-rect"
+                x={0}
+                y={0}
+                width={worldWidth}
+                height={worldHeight}
+                fill={FIELD_SUPPORT_COLOR}
+                listening={false}
+            />
+        );
+
+        // Field sheet (US-034): the near-white paper the course is drawn on.
+        elements.push(
+            <Rect
+                key="field-sheet"
+                x={fieldX}
+                y={fieldY}
+                width={fieldWidth}
+                height={fieldHeight}
+                fill={CANVAS_BACKGROUND}
+                listening={false}
+            />
+        );
 
         // Peripheral field rectangle (US-033): the visual boundary of the terrain.
         elements.push(
@@ -105,7 +136,7 @@ export const GridLayer: React.FC<GridLayerProps> = ({ fieldX, fieldY, fieldWidth
         }
 
         return elements;
-    }, [fieldX, fieldY, fieldWidth, fieldHeight, cellPx]);
+    }, [fieldX, fieldY, fieldWidth, fieldHeight, cellPx, worldWidth, worldHeight]);
 
     return (
         <Layer>

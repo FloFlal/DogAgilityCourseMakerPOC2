@@ -10,17 +10,39 @@ vi.mock('react-konva', async () => await import('./../mocks/reactKonva'));
 
 describe('GridLayer (US-033 field)', () => {
     // 4 m x 3 m field with 1 m cells: 800... no, simplified px scale below.
-    const props = { fieldX: 60, fieldY: 60, fieldWidth: 160, fieldHeight: 120, cellPx: 40 };
+    // US-034: the world (field + 60 px dead zones) gets a gray support.
+    const props = { fieldX: 60, fieldY: 60, fieldWidth: 160, fieldHeight: 120, cellPx: 40, worldWidth: 280, worldHeight: 240 };
 
-    it('dessine le rectangle peripherique du terrain', () => {
+    it('peint le support gris sur tout le monde et la feuille du terrain (US-034)', () => {
         render(<GridLayer {...props} />);
 
-        const rect = screen.getByTestId('konva-rect');
+        const rects = screen.getAllByTestId('konva-rect');
 
-        expect(rect.getAttribute('data-x')).toBe('60');
-        expect(rect.getAttribute('data-y')).toBe('60');
-        expect(rect.getAttribute('data-width')).toBe('160');
-        expect(rect.getAttribute('data-height')).toBe('120');
+        // First rect: gray support covering the whole world.
+        expect(rects[0].getAttribute('data-x')).toBe('0');
+        expect(rects[0].getAttribute('data-y')).toBe('0');
+        expect(rects[0].getAttribute('data-width')).toBe('280');
+        expect(rects[0].getAttribute('data-height')).toBe('240');
+        expect(rects[0].getAttribute('data-fill')).toBe('#ccdae9');
+
+        // Second rect: near-white field sheet, no shadow added.
+        expect(rects[1].getAttribute('data-x')).toBe('60');
+        expect(rects[1].getAttribute('data-y')).toBe('60');
+        expect(rects[1].getAttribute('data-width')).toBe('160');
+        expect(rects[1].getAttribute('data-height')).toBe('120');
+        expect(rects[1].getAttribute('data-fill')).toBe('#F8FAFC');
+    });
+
+    it('dessine le rectangle peripherique du terrain (bordure)', () => {
+        render(<GridLayer {...props} />);
+
+        const rects = screen.getAllByTestId('konva-rect');
+        const border = rects[2];
+
+        expect(border.getAttribute('data-x')).toBe('60');
+        expect(border.getAttribute('data-y')).toBe('60');
+        expect(border.getAttribute('data-width')).toBe('160');
+        expect(border.getAttribute('data-height')).toBe('120');
     });
 
     it('genere les lignes de grille uniquement a l\'interieur du terrain', () => {

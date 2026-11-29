@@ -22,6 +22,12 @@ export interface GridLayerProps {
   fieldHeight: number;
   /** Grid cell size in px (cellSizeMeters * METERS_TO_PX). */
   cellPx: number;
+  /** Width of the whole "world" (field + dead zones) in px, covered by
+   * the gray support around the field sheet (US-034). */
+  worldWidth: number;
+  /** Height of the whole "world" (field + dead zones) in px, covered by
+   * the gray support around the field sheet (US-034). */
+  worldHeight: number;
 }
 
 /** Obstacles layer props: data, selection and manipulation handlers. */
