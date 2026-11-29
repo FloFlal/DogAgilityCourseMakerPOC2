@@ -17,6 +17,7 @@ export async function placeObstacle(
   toolName: string,
   x: number,
   y: number,
+  expectedCount = 1,
 ): Promise<void> {
   const tool = page.getByRole('button', { name: toolName, exact: true });
 
@@ -27,7 +28,9 @@ export async function placeObstacle(
   await page
     .getByRole('group', { name: CANVAS_LABEL })
     .click({ position: { x, y } });
-  await expect(page.getByTestId('status-count')).toHaveText('Obstacles: 1');
+  await expect(page.getByTestId('status-count')).toHaveText(
+    `Obstacles: ${expectedCount}`,
+  );
 }
 
 /** Selects the obstacle previously placed at (x, y) by clicking on it. */

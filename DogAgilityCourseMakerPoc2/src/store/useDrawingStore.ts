@@ -4,16 +4,18 @@ import { createDrawingSlice } from './slices/drawingSlice';
 import { createToolSlice } from './slices/toolSlice';
 import { createCourseSlice } from './slices/courseSlice';
 import { createFieldSlice } from './slices/fieldSlice';
+import { createTrajectorySlice } from './slices/trajectorySlice';
 import type { DrawingState } from './storeTypes';
 
 /**
  * Global Zustand store of the application.
  *
- * Made of three slices to separate responsibilities:
+ * Made of five slices to separate responsibilities:
  * - drawingSlice: obstacles and selection (see src/store/slices/drawingSlice.ts)
  * - toolSlice: tool preferences (grid, color, obstacle type)
  * - fieldSlice: field dimensions and grid cell size in meters (US-033)
  * - courseSlice: course import/export via src/services/courseService.ts
+ * - trajectorySlice: numbered waypoints (US-043)
  *
  * Mutations are traced in development by the logger middleware
  * (voir src/store/middleware/logger.ts).
@@ -27,5 +29,6 @@ export const useDrawingStore = create<DrawingState>()(
         ...createToolSlice(...a),
         ...createFieldSlice(...a),
         ...createCourseSlice(...a),
+        ...createTrajectorySlice(...a),
     })),
 );

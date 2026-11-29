@@ -2,8 +2,10 @@ import { createSelector } from './createSelector';
 import type { DrawingState } from './storeTypes';
 import type { Obstacle } from '../types/obstacleTypes';
 import type { AnchorNodes } from '../types/anchorTypes';
+import type { TrajectorySegment, Waypoint } from '../types/trajectoryTypes';
 import type { ImportError } from '../schemas/courseSchema';
 import { getAnchorNodes } from '../services/anchorNodes';
+import { buildTrajectorySegments } from '../services/trajectoryGeometry';
 
 /**
  * Store selectors: to be used with `useDrawingStore(selector)`.
@@ -93,4 +95,26 @@ export const selectObstacleAnchorNodes = createSelector(
 
         return nodes;
     },
+);
+
+// Derived data: the numbered waypoints of the course (US-043)
+/** Returns the ordered waypoint list (index 0 = number 1). */
+export const selectWaypoints = (state: DrawingState): Waypoint[] => state.waypoints;
+/** Returns the identifier of the selected waypoint (number), or null. */
+export const selectSelectedWaypointId = (state: DrawingState): string | null => state.selectedWaypointId;
+/** Returns the number of placed waypoints. */
+export const selectWaypointCount = (state: DrawingState): number => state.waypoints.length;
+
+/**
+ * Memoized selector: the derived Bezier trajectory segments between
+ * consecutive waypoints (number N to number N + 1), in world px. Fully
+ * derived data: never stored, recomputed only when the obstacles or the
+ * waypoints change.
+ * @param state - the store state
+ * @returns the trajectory segments, in course order
+ */
+export const selectTrajectorySegments = createSelector(
+    selectWaypoints,
+    selectObstacles,
+    (waypoints, obstacles): TrajectorySegment[] => buildTrajectorySegments(waypoints, obstacles),
 );

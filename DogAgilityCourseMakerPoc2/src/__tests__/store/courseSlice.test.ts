@@ -43,13 +43,14 @@ describe('Slice parcours (import/export via le store)', () => {
         expect(state.obstacles).toHaveLength(0);
     });
 
-    it('exporte les obstacles courants en JSON', () => {
+    it('exporte les obstacles courants en JSON (avec les numéros, US-043)', () => {
         useDrawingStore.setState({ obstacles: [VALID_OBSTACLE] });
 
         const json = useDrawingStore.getState().exportToJson();
 
-        expect(JSON.parse(json)).toHaveLength(1);
-        expect(JSON.parse(json)[0].id).toBe(VALID_OBSTACLE.id);
+        expect(JSON.parse(json).obstacles).toHaveLength(1);
+        expect(JSON.parse(json).obstacles[0].id).toBe(VALID_OBSTACLE.id);
+        expect(JSON.parse(json).waypoints).toEqual([]);
     });
 
     it('partitions the imported course with the tunnels first, relative order kept (US-039)', () => {

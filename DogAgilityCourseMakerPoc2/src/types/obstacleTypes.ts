@@ -19,6 +19,23 @@ export type ObstacleType =
   | 'longJump'      // Long jump
   | 'tire';         // Tyre
 
+/**
+ * Tool selection of the sidebar (US-043): either an obstacle placement
+ * tool (an ObstacleType) or one of the trajectory tools: 'waypoint'
+ * (place and move the course numbers) and 'trajectory' (adjust the
+ * Bezier control points). `null` means no armed tool.
+ */
+export type ToolSelection = ObstacleType | 'waypoint' | 'trajectory';
+
+/**
+ * Type guard: whether the selected tool places an obstacle (as opposed
+ * to the trajectory tools, which place numbers / adjust curves).
+ * @param tool - the selected tool
+ * @returns true when the tool is an obstacle placement tool
+ */
+export const isObstacleTool = (tool: ToolSelection | null): tool is ObstacleType =>
+  tool !== null && tool !== 'waypoint' && tool !== 'trajectory';
+
 /** Representation of an obstacle placed on the canvas. */
 export interface Obstacle {
   id: string;

@@ -87,13 +87,47 @@ export const obstacleSchema = z.object({
     .optional(),
 });
 
-/** Zod schema of a full course: obstacle array (.dacm.json format). */
+/**
+ * Zod schema of a numbered waypoint (US-043): uuid identifier, uuid of the
+ * attached obstacle, attached node, position offset relative to the
+ * obstacle center (local px, may be negative) and optional Bezier control
+ * offset from the attachment node (same frame). Every validator carries an
+ * i18n error code as its message.
+ */
+export const waypointSchema = z.object({
+  id: z.string().uuid('import.errors.waypointId'),
+  obstacleId: z.string().uuid('import.errors.waypointObstacleId'),
+  node: z.enum(['entry', 'exit'] as ['entry', 'exit'], 'import.errors.waypointNode'),
+  relX: z.number().finite('import.errors.waypointOffset'),
+  relY: z.number().finite('import.errors.waypointOffset'),
+  ctrlRelX: z.number().finite('import.errors.waypointOffset').optional(),
+  ctrlRelY: z.number().finite('import.errors.waypointOffset').optional(),
+});
+
+/** Zod schema of a full course obstacle array (legacy .dacm.json format). */
 export const courseSchema = z.array(obstacleSchema);
+
+/**
+ * Zod schema of a full course file (US-043 .dacm.json format): the
+ * obstacles plus the optional numbered waypoints. `waypoints` stays
+ * optional so a hand-edited file with obstacles only keeps loading.
+ */
+export const courseFileSchema = z.object({
+  obstacles: courseSchema,
+  waypoints: z.array(waypointSchema).optional(),
+});
 
 /** Type of a validated obstacle (inferred from the Zod schema). */
 export type ValidObstacle = z.infer<typeof obstacleSchema>;
+/** Type of a validated waypoint (inferred from the Zod schema). */
+export type ValidWaypoint = z.infer<typeof waypointSchema>;
 /** Type of a validated course: list of validated obstacles. */
 export type ValidCourse = z.infer<typeof courseSchema>;
+/** Type of a validated course file: obstacles + waypoints (US-043). */
+export interface ValidCourseFile {
+  obstacles: ValidObstacle[];
+  waypoints: ValidWaypoint[];
+}
 
 // Maps a Zod error to the structured issues (i18n code + dotted path) the
 // UI renders as the collapsed validation details.
@@ -112,30 +146,44 @@ function toImportError(error: z.ZodError): ImportError {
 
 /**
  * Validates a JSON string representing a full course.
- * Parses the JSON, checks it is an array then applies the Zod schema.
+ * Parses the JSON then applies the Zod schema. Both file formats are
+ * accepted (US-043): the current object format `{ obstacles, waypoints }`
+ * and the legacy plain obstacle array (waypoints then default to empty).
  * @param jsonString - the JSON string to validate
- * @returns the validated obstacles on success, otherwise a structured
+ * @returns the validated course file on success, otherwise a structured
  *          error (i18n code + optional detailed validation issues)
  */
-export function validateCourseData(jsonString: string): { success: boolean; data?: ValidCourse; error?: ImportError } {
+export function validateCourseData(jsonString: string): { success: boolean; data?: ValidCourseFile; error?: ImportError } {
   try {
     const parsed = JSON.parse(jsonString);
 
-    // Check that it is an array
-    if (!Array.isArray(parsed)) {
+    // Legacy format (plain obstacle array): validated by the array schema,
+    // waypoints default to empty. Anything that is neither an array nor an
+    // object is rejected.
+    if (Array.isArray(parsed)) {
+      const result = courseSchema.safeParse(parsed);
+
+      if (result.success) {
+        return { success: true, data: { obstacles: result.data, waypoints: [] } };
+      }
+
+      return { success: false, error: toImportError(result.error) };
+    }
+
+    if (parsed === null || typeof parsed !== 'object') {
       return {
         success: false,
         error: { code: IMPORT_ERROR_CODES.invalidFormat }
       };
     }
 
-    // Validate with Zod
-    const result = courseSchema.safeParse(parsed);
+    // Current format: object with the obstacles and the optional waypoints.
+    const result = courseFileSchema.safeParse(parsed);
 
     if (result.success) {
       return {
         success: true,
-        data: result.data
+        data: { obstacles: result.data.obstacles, waypoints: result.data.waypoints ?? [] }
       };
     } else {
       return {

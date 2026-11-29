@@ -34,7 +34,7 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
     importError: null,
 
     exportToJson: (): string => {
-        return exportCourse(get().obstacles);
+        return exportCourse(get().obstacles, get().waypoints);
     },
 
     importFromJson: (jsonString: string): { success: boolean; error?: ImportError } => {
@@ -45,7 +45,7 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
             // the tunnels first. Legacy files may list tunnels anywhere, so
             // the imported list is partitioned, keeping the relative order
             // inside each group.
-            const imported = result.data ?? [];
+            const imported = result.data?.obstacles ?? [];
             const obstacles = [
                 ...imported.filter((shape) => isTunnelType(shape.type)),
                 ...imported.filter((shape) => !isTunnelType(shape.type)),
@@ -53,7 +53,10 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
 
             set({
                 obstacles,
+                // US-043: the numbered waypoints replace the previous ones.
+                waypoints: result.data?.waypoints ?? [],
                 selectedId: null,
+                selectedWaypointId: null,
                 importError: null
             });
 

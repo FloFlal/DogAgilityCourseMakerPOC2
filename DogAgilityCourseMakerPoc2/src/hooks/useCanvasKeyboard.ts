@@ -27,9 +27,10 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
 
 /**
  * Canvas keyboard navigation:
- * - Escape: deselects the selected obstacle, otherwise deselects
- *   the active placement tool
- * - Delete / Backspace: deletes the selected obstacle
+ * - Escape: deselects the selected obstacle, then the selected number
+ *   (US-043), otherwise deselects the active placement tool
+ * - Delete / Backspace: deletes the selected obstacle, or the selected
+ *   number (US-043, the remaining numbers are renumbered implicitly)
  * - Arrows: fine move of the selected obstacle (one pixel)
  *   (Shift + arrow: fast move of one grid cell), clamped to
  *   coords positives
@@ -45,13 +46,27 @@ export function useCanvasKeyboard(): void {
             const store = useDrawingStore.getState();
             const { selectedId } = store;
 
-            // Escape deselects the active item: the selected obstacle
-            // if any, otherwise the placement tool (mutual exclusion).
+            // Escape deselects the active item: the selected obstacle, the
+            // selected number (US-043), otherwise the placement tool
+            // (mutual exclusion).
             if (e.key === 'Escape') {
                 if (selectedId !== null) {
                     store.setSelectedId(null);
+                } else if (store.selectedWaypointId !== null) {
+                    store.setSelectedWaypointId(null);
                 } else if (store.currentShapeType !== null) {
                     store.setCurrentShapeType(null);
+                }
+
+                return;
+            }
+
+            // US-043: a selected number takes precedence over obstacle
+            // deletion (the selections are mutually exclusive anyway).
+            if (store.selectedWaypointId !== null) {
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    store.deleteWaypoint(store.selectedWaypointId);
                 }
 
                 return;

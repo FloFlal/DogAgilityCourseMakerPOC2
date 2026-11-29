@@ -27,12 +27,14 @@ test.describe('Course import and export (.dacm.json)', () => {
 
     const course = JSON.parse(
       await fs.readFile(await download.path(), 'utf-8'),
-    ) as Array<Record<string, unknown>>;
+    ) as { obstacles: Array<Record<string, unknown>>; waypoints: unknown[] };
 
-    expect(course).toHaveLength(1);
+    // US-043: the file carries the obstacles and the (empty) waypoints.
+    expect(course.obstacles).toHaveLength(1);
+    expect(course.waypoints).toEqual([]);
     // FCI jump dimensions (OBSTACLE_SIZES.jump: hurdleDepth 40 px wide,
     // barWidth + 2 x hurdleWidth = 230 px tall).
-    expect(course[0]).toMatchObject({
+    expect(course.obstacles[0]).toMatchObject({
       type: 'jump',
       width: 40,
       height: 230,
@@ -40,8 +42,8 @@ test.describe('Course import and export (.dacm.json)', () => {
       y: 200,
       rotation: 0,
     });
-    expect(typeof course[0].id).toBe('string');
-    expect(course[0].fill).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    expect(typeof course.obstacles[0].id).toBe('string');
+    expect(course.obstacles[0].fill).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 
   test('re-imports an exported course without error', async ({ page }) => {
