@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Sidebar } from '../../components/sidebar';
 import { useDrawingStore } from '../../store/useDrawingStore';
@@ -236,26 +236,71 @@ describe('Sidebar field section (US-033)', () => {
         expect(length.value).toBe('40');
     });
 
-    it('updates the field dimensions through the inputs', () => {
+    it('updates the field dimensions on blur, not on each keystroke (US-037)', () => {
         render(<Sidebar />);
 
         const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
         const length = screen.getByLabelText(/Longueur \(m\)/i) as HTMLInputElement;
 
+        // Typing alone must not commit: the user can clear the field to
+        // type a new dimension without the field resizing in between.
+        fireEvent.change(width, { target: { value: '' } });
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(20);
+
         fireEvent.change(width, { target: { value: '15' } });
         fireEvent.change(length, { target: { value: '30' } });
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(20);
+        expect(useDrawingStore.getState().fieldLengthMeters).toBe(40);
+
+        fireEvent.blur(width);
+        fireEvent.blur(length);
 
         expect(useDrawingStore.getState().fieldWidthMeters).toBe(15);
         expect(useDrawingStore.getState().fieldLengthMeters).toBe(30);
     });
 
-    it('updates the grid cell size in whole meters', () => {
+    it('updates the grid cell size in whole meters on blur', () => {
         render(<Sidebar />);
 
         const cell = screen.getByLabelText(/Cellule de grille \(m\)/i) as HTMLInputElement;
 
         fireEvent.change(cell, { target: { value: '2' } });
+        expect(useDrawingStore.getState().cellSizeMeters).toBe(1);
+
+        fireEvent.blur(cell);
 
         expect(useDrawingStore.getState().cellSizeMeters).toBe(2);
+    });
+
+    it('falls back to the integer part then to the old value on invalid blur (US-037)', () => {
+        render(<Sidebar />);
+
+        const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
+
+        // Non-integer value: the integer part is committed.
+        fireEvent.change(width, { target: { value: '12.9' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+
+        // Still invalid (empty): the previous value is restored.
+        fireEvent.change(width, { target: { value: '' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+
+        // Still invalid (< 1): the previous value is restored.
+        fireEvent.change(width, { target: { value: '0' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+    });
+
+    it('commits the field dimensions on Enter, like on blur (US-037)', () => {
+        render(<Sidebar />);
+
+        const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
+
+        fireEvent.change(width, { target: { value: '25' } });
+        fireEvent.keyDown(width, { key: 'Enter' });
+
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(25);
     });
 });
