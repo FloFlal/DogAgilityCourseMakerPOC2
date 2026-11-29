@@ -18,12 +18,11 @@ import type { TrajectorySegment, Waypoint } from '../types/trajectoryTypes';
  * Model (see trajectoryTypes.ts): a waypoint stores its position relative
  * to the attached obstacle center, in the obstacle local px frame
  * (un-rotated), so its world position is derived from the obstacle: the
- * number follows obstacle moves and rotates with it. Each waypoint also
- * owns one Bezier control point, stored as an offset from its attachment
- * node in the same local frame; when absent, the default control point
- * extends from the node in the outward direction (perpendicular to the
- * obstacle side, i.e. away from the obstacle center through the node; for
- * tunnels, along the extreme chain segment).
+ * number follows obstacle moves and rotates with it. Each waypoint owns an
+ * incoming control point at its attached node and an outgoing control point
+ * at the opposite node. Both offsets use the same local frame; when absent,
+ * the default control point extends outward from its node. Legacy outgoing
+ * offsets fall back to the incoming offset.
  */
 
 /** Rotates a local offset by the obstacle rotation (Konva clockwise convention). */
@@ -173,6 +172,29 @@ export function getControlWorldPosition(
 }
 
 /**
+ * Computes the world position of the outgoing control point for a waypoint.
+ * The outgoing curve leaves from the node opposite the waypoint attachment.
+ * @param waypoint - the waypoint owning the control point
+ * @param obstacle - the attached obstacle
+ * @returns the world position of the outgoing control point
+ */
+export function getOutputControlWorldPosition(
+    waypoint: Waypoint,
+    obstacle: Obstacle,
+): { x: number; y: number } {
+    const node = waypoint.node === 'entry' ? 'exit' : 'entry';
+    const offset = waypoint.outCtrlRelX !== undefined && waypoint.outCtrlRelY !== undefined
+        ? { x: waypoint.outCtrlRelX, y: waypoint.outCtrlRelY }
+        : waypoint.ctrlRelX !== undefined && waypoint.ctrlRelY !== undefined
+          ? { x: waypoint.ctrlRelX, y: waypoint.ctrlRelY }
+          : getDefaultControlOffset(waypoint, obstacle, node);
+    const rotated = rotateFromObstacle(offset, obstacle);
+    const anchor = getAnchorNodes(obstacle)[node];
+
+    return { x: anchor.x + rotated.x, y: anchor.y + rotated.y };
+}
+
+/**
  * Converts a world control-point position into the stored local offset of
  * a waypoint (inverse of getControlWorldPosition): used while dragging a
  * control handle in the trajectory adjustment tool.
@@ -191,6 +213,21 @@ export function controlOffsetFromWorld(
     const node = getAnchorNodes(obstacle)[waypoint.node];
 
     return rotateToObstacle({ x: x - node.x, y: y - node.y }, obstacle);
+}
+
+/**
+ * Converts a dragged outgoing control point into its obstacle-local offset.
+ */
+export function outputControlOffsetFromWorld(
+    waypoint: Waypoint,
+    obstacle: Obstacle,
+    x: number,
+    y: number,
+): { x: number; y: number } {
+    const node = waypoint.node === 'entry' ? 'exit' : 'entry';
+    const anchor = getAnchorNodes(obstacle)[node];
+
+    return rotateToObstacle({ x: x - anchor.x, y: y - anchor.y }, obstacle);
 }
 
 /**
@@ -218,7 +255,7 @@ export function buildTrajectorySegments(waypoints: Waypoint[], obstacles: Obstac
 
         const fromNode = from.node === 'entry' ? 'exit' : 'entry';
         const p0 = getAnchorNodes(fromObstacle)[fromNode];
-        const p1 = getControlWorldPosition(from, fromObstacle, fromNode);
+        const p1 = getOutputControlWorldPosition(from, fromObstacle);
         const p2 = getControlWorldPosition(to, toObstacle);
         const p3 = getAnchorNodes(toObstacle)[to.node];
 

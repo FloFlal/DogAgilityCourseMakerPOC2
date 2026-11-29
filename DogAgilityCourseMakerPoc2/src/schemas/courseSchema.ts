@@ -90,8 +90,8 @@ export const obstacleSchema = z.object({
 /**
  * Zod schema of a numbered waypoint (US-043): uuid identifier, uuid of the
  * attached obstacle, attached node, position offset relative to the
- * obstacle center (local px, may be negative) and optional Bezier control
- * offset from the attachment node (same frame). Every validator carries an
+ * obstacle center (local px, may be negative) and optional incoming and
+ * outgoing Bezier control offsets (same frame). Every validator carries an
  * i18n error code as its message.
  */
 export const waypointSchema = z.object({
@@ -102,6 +102,8 @@ export const waypointSchema = z.object({
   relY: z.number().finite('import.errors.waypointOffset'),
   ctrlRelX: z.number().finite('import.errors.waypointOffset').optional(),
   ctrlRelY: z.number().finite('import.errors.waypointOffset').optional(),
+  outCtrlRelX: z.number().finite('import.errors.waypointOffset').optional(),
+  outCtrlRelY: z.number().finite('import.errors.waypointOffset').optional(),
 });
 
 /** Zod schema of a full course obstacle array (legacy .dacm.json format). */

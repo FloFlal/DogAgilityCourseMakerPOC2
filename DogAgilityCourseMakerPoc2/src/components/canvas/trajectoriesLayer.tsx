@@ -19,7 +19,13 @@ import {
     WAYPOINT_SQUARE_PX,
     WAYPOINT_TEXT_COLOR,
 } from '../../constants/canvasDefaults';
-import { controlOffsetFromWorld, getControlWorldPosition, getWaypointWorldPosition } from '../../services/trajectoryGeometry';
+import {
+    controlOffsetFromWorld,
+    getControlWorldPosition,
+    getOutputControlWorldPosition,
+    getWaypointWorldPosition,
+    outputControlOffsetFromWorld,
+} from '../../services/trajectoryGeometry';
 import type { AnchorNode, AnchorNodes } from '../../types/anchorTypes';
 import type { KonvaDragEvent, KonvaMouseEvent, KonvaTapEvent, Obstacle } from '../../types/obstacleTypes';
 import type { Waypoint } from '../../types/trajectoryTypes';
@@ -41,9 +47,8 @@ const BIDIRECTIONAL_NODE_COLOR = '#9CA3AF';
  *   switch obstacle or node). Clicking a number selects it (Delete key
  *   deletes it, the others renumber);
  * - with the trajectory adjustment tool armed ('trajectory'): the anchor
- *   nodes of every obstacle are displayed, and each waypoint control
- *   point becomes a draggable handle (the default control point extends
- *   from the node perpendicular to the obstacle);
+ *   nodes of every obstacle are displayed, and each trajectory endpoint
+ *   has its own draggable control handle;
  * - with no trajectory tool armed, the layer is not listening: it never
  *   blocks the obstacle interactions underneath.
  */
@@ -56,6 +61,7 @@ export const TrajectoriesLayer: React.FC = () => {
     const selectedWaypointId = useDrawingStore(selectSelectedWaypointId);
     const moveWaypoint = useDrawingStore((state) => state.moveWaypoint);
     const setWaypointControlOffset = useDrawingStore((state) => state.setWaypointControlOffset);
+    const setWaypointOutputControlOffset = useDrawingStore((state) => state.setWaypointOutputControlOffset);
     const setSelectedWaypointId = useDrawingStore((state) => state.setSelectedWaypointId);
 
     const isWaypointTool = currentShapeType === 'waypoint';
@@ -86,6 +92,13 @@ export const TrajectoriesLayer: React.FC = () => {
         const offset = controlOffsetFromWorld(waypoint, obstacle, e.target.x(), e.target.y());
 
         setWaypointControlOffset(waypoint.id, offset.x, offset.y);
+    };
+
+    /** Drag move of an outgoing control handle: persists its own local offset. */
+    const handleOutputControlDragMove = (waypoint: Waypoint, obstacle: Obstacle) => (e: KonvaDragEvent): void => {
+        const offset = outputControlOffsetFromWorld(waypoint, obstacle, e.target.x(), e.target.y());
+
+        setWaypointOutputControlOffset(waypoint.id, offset.x, offset.y);
     };
 
     return (
@@ -189,13 +202,18 @@ export const TrajectoriesLayer: React.FC = () => {
                     })}
 
                     {/* control handles: one draggable point per waypoint node */}
-                    {waypoints.map((waypoint) => {
+                    {waypoints.map((waypoint, index) => {
                         const obstacle = obstacleById.get(waypoint.obstacleId);
 
                         if (!obstacle) return null;
 
                         const control = getControlWorldPosition(waypoint, obstacle);
                         const node = anchorNodes.get(obstacle.id)?.[waypoint.node];
+                        const outputControl = getOutputControlWorldPosition(waypoint, obstacle);
+                        const outputNodeRole = waypoint.node === 'entry' ? 'exit' : 'entry';
+                        const outputNode = anchorNodes.get(obstacle.id)?.[outputNodeRole];
+                        const hasFollowingTrajectory = index < waypoints.length - 1
+                            && obstacleById.has(waypoints[index + 1].obstacleId);
 
                         return (
                             <React.Fragment key={`control-${waypoint.id}`}>
@@ -215,6 +233,24 @@ export const TrajectoriesLayer: React.FC = () => {
                                     draggable={true}
                                     onDragMove={handleControlDragMove(waypoint, obstacle)}
                                 />
+                                {hasFollowingTrajectory && outputNode && (
+                                    <>
+                                        <Line
+                                            points={[outputNode.x, outputNode.y, outputControl.x, outputControl.y]}
+                                            stroke={TRAJECTORY_COLOR}
+                                            strokeWidth={1}
+                                            listening={false}
+                                        />
+                                        <Circle
+                                            x={outputControl.x}
+                                            y={outputControl.y}
+                                            radius={6}
+                                            fill={TRAJECTORY_COLOR}
+                                            draggable={true}
+                                            onDragMove={handleOutputControlDragMove(waypoint, obstacle)}
+                                        />
+                                    </>
+                                )}
                             </React.Fragment>
                         );
                     })}

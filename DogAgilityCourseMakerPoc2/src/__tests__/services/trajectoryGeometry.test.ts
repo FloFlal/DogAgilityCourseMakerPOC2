@@ -5,7 +5,9 @@ import {
     findNearestAttachment,
     getControlWorldPosition,
     getDefaultControlOffset,
+    getOutputControlWorldPosition,
     getWaypointWorldPosition,
+    outputControlOffsetFromWorld,
 } from '../../services/trajectoryGeometry';
 import { TRAJECTORY_CONTROL_LENGTH_PX } from '../../constants/canvasDefaults';
 import type { Obstacle } from '../../types/obstacleTypes';
@@ -164,6 +166,33 @@ describe('getControlWorldPosition / controlOffsetFromWorld', () => {
     });
 });
 
+describe('outgoing trajectory control point', () => {
+    it('uses its own offset independently of the attached-node control', () => {
+        const waypoint = makeWaypoint({
+            node: 'entry',
+            ctrlRelX: 10,
+            ctrlRelY: 20,
+            outCtrlRelX: 30,
+            outCtrlRelY: -15,
+        });
+        const obstacle = makeObstacle();
+        const position = getOutputControlWorldPosition(waypoint, obstacle);
+        const offset = outputControlOffsetFromWorld(waypoint, obstacle, position.x, position.y);
+
+        // The output node is the obstacle exit at (508, 400).
+        expect(position).toEqual({ x: 538, y: 385 });
+        expect(offset.x).toBeCloseTo(30, 6);
+        expect(offset.y).toBeCloseTo(-15, 6);
+        expect(getControlWorldPosition(waypoint, obstacle)).toEqual({ x: 502, y: 420 });
+    });
+
+    it('reuses legacy control offsets when an output offset is absent', () => {
+        const waypoint = makeWaypoint({ node: 'entry', ctrlRelX: 10, ctrlRelY: 20 });
+
+        expect(getOutputControlWorldPosition(waypoint, makeObstacle())).toEqual({ x: 518, y: 420 });
+    });
+});
+
 describe('buildTrajectorySegments', () => {
     it('builds a cubic Bezier between the nodes of consecutive waypoints', () => {
         const jumpA = makeObstacle({ id: 'a', x: 500, y: 400 });
@@ -198,6 +227,21 @@ describe('buildTrajectorySegments', () => {
         // Number 1 is on A's exit, so the segment leaves A via its entry.
         // Number 2 is on B's exit, so the segment enters B at that same node.
         expect(segment.points).toEqual([492, 400, 452, 400, 748, 400, 708, 400]);
+    });
+
+    it('uses the outgoing waypoint control for the trajectory output node', () => {
+        const jumpA = makeObstacle({ id: 'a', x: 500, y: 400 });
+        const jumpB = makeObstacle({ id: 'b', x: 700, y: 400 });
+        const waypoints = [
+            makeWaypoint({ id: 'w1', obstacleId: 'a', node: 'entry', ctrlRelX: -10, ctrlRelY: 15, outCtrlRelX: 25, outCtrlRelY: -12 }),
+            makeWaypoint({ id: 'w2', obstacleId: 'b', node: 'entry', relX: -20 }),
+        ];
+
+        const [segment] = buildTrajectorySegments(waypoints, [jumpA, jumpB]);
+
+        // Outgoing control is offset from A exit (508, 400); incoming remains
+        // the independent default offset from B entry.
+        expect(segment.points).toEqual([508, 400, 533, 388, 652, 400, 692, 400]);
     });
 
     it('produces one segment between each consecutive pair (N to N + 1)', () => {
