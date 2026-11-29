@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { Obstacle } from '../../types/obstacleTypes';
-import { cellSizePx, OBSTACLE_SIZES, TUNNEL_LENGTHS_BY_TYPE } from '../../constants/canvasDefaults';
+import { cellSizePx, isTunnelType, OBSTACLE_SIZES, TUNNEL_LENGTHS_BY_TYPE } from '../../constants/canvasDefaults';
 import { createStraightChain } from '../../services/tunnelChain';
 import type { DrawingState } from '../storeTypes';
 
@@ -33,7 +33,9 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
 
     // Actions
     addShape: (x: number, y: number): void => {
-        const { cellSizeMeters, currentColor, currentShapeType } = get();
+        // fill keeps the schema-required legacy color (import compat):
+        // it stores the global primary color (US-036).
+        const { cellSizeMeters, primaryColor, currentShapeType } = get();
 
         // No active tool: clicking the background places nothing.
         if (currentShapeType === null) return;
@@ -49,7 +51,7 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
             y: y,
             width: size?.width ?? cellSizePx(cellSizeMeters),
             height: size?.height ?? cellSizePx(cellSizeMeters),
-            fill: currentColor,
+            fill: primaryColor,
             rotation: 0,
         };
 
@@ -61,8 +63,14 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
 
         // Placement does not select the obstacle: selection goes through the
         // obstacle click (which also disarms the tool, mutual exclusion).
+        // Render order (US-039): there is a single obstacles array; tunnels
+        // are inserted at the beginning so they always render under the
+        // other obstacles, even when added after them. Dragging an obstacle
+        // never reorders the array.
         set((state) => ({
-            obstacles: [...state.obstacles, newShape],
+            obstacles: isTunnelType(currentShapeType)
+                ? [newShape, ...state.obstacles]
+                : [...state.obstacles, newShape],
         }));
     },
 

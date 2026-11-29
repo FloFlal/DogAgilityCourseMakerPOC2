@@ -53,6 +53,8 @@ export type KonvaMouseEvent = Konva.KonvaEventObject<MouseEvent>;
 export type KonvaTapEvent = Konva.KonvaEventObject<TouchEvent>;
 /** Konva wheel event (pan of the drawing view). */
 export type KonvaWheelEvent = Konva.KonvaEventObject<WheelEvent>;
+/** Konva touch event (two-finger pan of the drawing view, US-035). */
+export type KonvaTouchEvent = Konva.KonvaEventObject<TouchEvent>;
 /** Konva drag event. */
 export type KonvaDragEvent = Konva.KonvaEventObject<DragEvent>;
 /** Konva transform (resize/rotation) event. */

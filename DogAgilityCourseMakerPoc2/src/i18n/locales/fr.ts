@@ -26,6 +26,8 @@ export const fr = {
             tunnel4m: 'Tunnel 4 m',
             tunnel3m: 'Tunnel 3 m',
             colorGroup: 'Choix de la couleur',
+            primaryColorLabel: 'Couleur primaire',
+            secondaryColorLabel: 'Couleur secondaire',
             colorTitle: 'Couleurs',
             selectedTitle: 'Élément sélectionné',
             delete: 'Supprimer',
@@ -47,7 +49,7 @@ export const fr = {
         },
         canvas: {
             groupLabel: "Zone de dessin du parcours d'agility",
-            keyboardHelp: "Cliquez sur le canvas pour poser l'outil actif. Faites glisser le fond ou utilisez la molette pour déplacer la vue. Utilisez les flèches pour déplacer finement (1 px) l'obstacle sélectionné (Maj + flèche pour un déplacement rapide d'une case de grille), Suppr pour le supprimer et Échap pour désélectionner l'obstacle ou désactiver l'outil.",
+            keyboardHelp: "Cliquez sur le canvas pour poser l'outil actif. Déplacez la vue avec un glisser au clic milieu, un glisser à deux doigts, ou la molette. Utilisez les flèches pour déplacer finement (1 px) l'obstacle sélectionné (Maj + flèche pour un déplacement rapide d'une case de grille), Suppr pour le supprimer et Échap pour désélectionner l'obstacle ou désactiver l'outil.",
         },
         language: {
             groupLabel: 'Choix de la langue',

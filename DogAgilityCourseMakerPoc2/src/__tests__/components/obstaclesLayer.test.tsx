@@ -72,6 +72,45 @@ describe('ObstaclesLayer', () => {
         ]);
     });
 
+    it('re-renders already-placed obstacles with the global store colors (US-036)', () => {
+        useDrawingStore.setState({
+            obstacles: [makeObstacle('tunnel-1', 'tunnel3m')],
+            primaryColor: '#1155FF',
+            secondaryColor: '#F59E0B',
+        });
+
+        const shapes = useDrawingStore.getState().obstacles;
+        const { rerender } = render(
+            <ObstaclesLayer
+                shapes={shapes}
+                selectedId={null}
+                onSelect={noop}
+                onDragStart={noop}
+                onDragEnd={noop}
+                onTransformEnd={noop}
+            />
+        );
+
+        // Change the global primary color: the already-placed tunnel must
+        // be re-rendered with the new color (no re-placement needed).
+        useDrawingStore.getState().setPrimaryColor('#ff0000');
+        rerender(
+            <ObstaclesLayer
+                shapes={useDrawingStore.getState().obstacles}
+                selectedId={null}
+                onSelect={noop}
+                onDragStart={noop}
+                onDragEnd={noop}
+                onTransformEnd={noop}
+            />
+        );
+
+        const fills = screen.getAllByTestId('konva-rect').map((r) => r.getAttribute('data-fill'));
+
+        expect(fills).toContain('#ff0000');
+        expect(fills).not.toContain('#1155FF');
+    });
+
     it('ignore les types d\'obstacles non supportés', () => {
         // Les 13 types réglementaires sont désormais tous dessinés ; on vérifie
         // quand même la garde contre un type inconnu (données importées).

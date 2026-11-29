@@ -52,6 +52,23 @@ describe('Slice parcours (import/export via le store)', () => {
         expect(JSON.parse(json)[0].id).toBe(VALID_OBSTACLE.id);
     });
 
+    it('partitions the imported course with the tunnels first, relative order kept (US-039)', () => {
+        const tunnel = (id: string): Obstacle => ({ ...makeObstacle(id, 1), type: 'tunnel4m' });
+        const legacy = [
+            makeObstacle('21111111-1111-4111-8111-111111111111', 10),
+            tunnel('31111111-1111-4111-8111-111111111111'),
+            makeObstacle('41111111-1111-4111-8111-111111111111', 30),
+            tunnel('51111111-1111-4111-8111-111111111111'),
+        ];
+
+        const result = useDrawingStore.getState().importFromJson(JSON.stringify(legacy));
+
+        expect(result.success).toBe(true);
+        const types = useDrawingStore.getState().obstacles.map((shape) => shape.type);
+        // Tunnels first (legacy relative order preserved), then the others.
+        expect(types).toEqual(['tunnel4m', 'tunnel4m', 'jump', 'jump']);
+    });
+
     it('efface l\'erreur d\'import courante', () => {
         useDrawingStore.setState({ importError: { code: 'import.errors.invalidJson' } });
 

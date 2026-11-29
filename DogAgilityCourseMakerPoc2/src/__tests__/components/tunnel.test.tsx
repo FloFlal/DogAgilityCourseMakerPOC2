@@ -43,6 +43,21 @@ describe('Tunnel', () => {
         expect(getByTestId('konva-text').getAttribute('data-text')).toBe('3');
     });
 
+    it('renders the number in black with a white halo, centered on the first element (US-040)', () => {
+        const { getByTestId } = renderTunnel(makeProps());
+
+        const number = getByTestId('konva-text');
+
+        expect(number.getAttribute('data-fill')).toBe('#000000');
+
+        // Straight 300 cm chain: joints from (0, -150) to (0, 150) cm; the
+        // center of the first segment is (0, -125) cm, i.e. (0, -50) px at
+        // ratio 2.5. The label box (60 px wide) is centered via offsetX.
+        expect(number.getAttribute('data-x')).toBe('0');
+        expect(number.getAttribute('data-y')).toBe('-50');
+        expect(number.getAttribute('data-width')).toBe('60');
+    });
+
     it('hides the end anchors when not selected', () => {
         const { queryAllByTestId } = renderTunnel(makeProps({ isSelected: false }));
 

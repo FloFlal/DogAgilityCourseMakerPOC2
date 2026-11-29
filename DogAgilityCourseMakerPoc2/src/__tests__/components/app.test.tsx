@@ -42,7 +42,7 @@ describe('App (intégration)', () => {
             selectedId: null,
             importError: null,
             currentShapeType: 'jump',
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
         });
     });
 

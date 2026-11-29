@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Sidebar } from '../../components/sidebar';
 import { useDrawingStore } from '../../store/useDrawingStore';
@@ -8,7 +8,7 @@ describe('Sidebar tunnel tools (US-020)', () => {
         useDrawingStore.setState({
             obstacles: [],
             selectedId: null,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
             currentShapeType: null,
             importError: null,
         });
@@ -37,7 +37,7 @@ describe('Sidebar accessibilité', () => {
         useDrawingStore.setState({
             obstacles: [],
             selectedId: null,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
             currentShapeType: 'jump',
             importError: null,
         });
@@ -185,16 +185,20 @@ describe('Sidebar accessibilité', () => {
         expect(screen.getByText(/La couleur de remplissage doit être un code hexadécimal valide/)).toBeTruthy();
     });
 
-    it('le champ couleur a un label associé', () => {
+    it('les champs couleur ont des labels associés (US-036)', () => {
         render(<Sidebar />);
 
         fireEvent.click(screen.getByRole('button', { name: 'Couleurs' }));
 
-        const label = document.querySelector('label[for="obstacle-color"]');
-        const input = document.getElementById('obstacle-color');
+        const primaryLabel = document.querySelector('label[for="primary-color"]');
+        const primaryInput = document.getElementById('primary-color');
+        const secondaryLabel = document.querySelector('label[for="secondary-color"]');
+        const secondaryInput = document.getElementById('secondary-color');
 
-        expect(label).toBeTruthy();
-        expect(input?.tagName).toBe('INPUT');
+        expect(primaryLabel).toBeTruthy();
+        expect(primaryInput?.tagName).toBe('INPUT');
+        expect(secondaryLabel).toBeTruthy();
+        expect(secondaryInput?.tagName).toBe('INPUT');
     });
 
     it('le bouton de suppression est accessible par son nom', () => {
@@ -210,6 +214,92 @@ describe('Sidebar accessibilité', () => {
         const icons = document.querySelectorAll('aside svg[aria-hidden="true"]');
 
         expect(icons.length).toBeGreaterThan(0);
+    });
+});
+
+describe('Sidebar overlay auto-close (US-038)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            selectedId: null,
+            currentShapeType: null,
+            importError: null,
+        });
+    });
+
+    it('closing the menu is requested only when a tool is armed', () => {
+        const onClose = vi.fn();
+        useDrawingStore.setState({ currentShapeType: 'jump' });
+        render(<Sidebar onClose={onClose} />);
+
+        // Disarming the active tool keeps the menu open.
+        fireEvent.click(screen.getByRole('button', { name: /haie/i }));
+        expect(useDrawingStore.getState().currentShapeType).toBeNull();
+        expect(onClose).not.toHaveBeenCalled();
+
+        // Arming a tool closes the menu.
+        fireEvent.click(screen.getByRole('button', { name: /bascule/i }));
+        expect(useDrawingStore.getState().currentShapeType).toBe('seesaw');
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('changing from one tool to another closes the menu once', () => {
+        const onClose = vi.fn();
+        useDrawingStore.setState({ currentShapeType: 'tunnel5m' });
+        render(<Sidebar onClose={onClose} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /tunnel 3 m/i }));
+
+        expect(useDrawingStore.getState().currentShapeType).toBe('tunnel3m');
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('the menu stays open when no onClose handler is provided (desktop)', () => {
+        render(<Sidebar />);
+
+        expect(() => fireEvent.click(screen.getByRole('button', { name: /bascule/i }))).not.toThrow();
+        expect(useDrawingStore.getState().currentShapeType).toBe('seesaw');
+    });
+});
+
+describe('Sidebar color inputs (US-036)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            selectedId: null,
+            currentShapeType: null,
+            importError: null,
+            primaryColor: '#1155FF',
+            secondaryColor: '#F59E0B',
+        });
+        window.localStorage.clear();
+    });
+
+    it('exposes two independent labeled color inputs', () => {
+        render(<Sidebar />);
+
+        const primary = screen.getByLabelText('Couleur primaire') as HTMLInputElement;
+        const secondary = screen.getByLabelText('Couleur secondaire') as HTMLInputElement;
+
+        expect(primary.getAttribute('type')).toBe('color');
+        expect(secondary.getAttribute('type')).toBe('color');
+        // jsdom normalizes the value of a color input to lowercase.
+        expect(primary.value.toLowerCase()).toBe('#1155ff');
+        expect(secondary.value.toLowerCase()).toBe('#f59e0b');
+    });
+
+    it('updates the global colors and persists them in localStorage', () => {
+        render(<Sidebar />);
+
+        fireEvent.change(screen.getByLabelText('Couleur primaire'), { target: { value: '#ff0000' } });
+        fireEvent.change(screen.getByLabelText('Couleur secondaire'), { target: { value: '#00ff00' } });
+
+        const state = useDrawingStore.getState();
+        expect(state.primaryColor).toBe('#ff0000');
+        expect(state.secondaryColor).toBe('#00ff00');
+
+        const stored = JSON.parse(window.localStorage.getItem('dogAgilityCourseMaker.colors') ?? '{}');
+        expect(stored).toEqual({ primaryColor: '#ff0000', secondaryColor: '#00ff00' });
     });
 });
 
@@ -236,26 +326,71 @@ describe('Sidebar field section (US-033)', () => {
         expect(length.value).toBe('40');
     });
 
-    it('updates the field dimensions through the inputs', () => {
+    it('updates the field dimensions on blur, not on each keystroke (US-037)', () => {
         render(<Sidebar />);
 
         const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
         const length = screen.getByLabelText(/Longueur \(m\)/i) as HTMLInputElement;
 
+        // Typing alone must not commit: the user can clear the field to
+        // type a new dimension without the field resizing in between.
+        fireEvent.change(width, { target: { value: '' } });
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(20);
+
         fireEvent.change(width, { target: { value: '15' } });
         fireEvent.change(length, { target: { value: '30' } });
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(20);
+        expect(useDrawingStore.getState().fieldLengthMeters).toBe(40);
+
+        fireEvent.blur(width);
+        fireEvent.blur(length);
 
         expect(useDrawingStore.getState().fieldWidthMeters).toBe(15);
         expect(useDrawingStore.getState().fieldLengthMeters).toBe(30);
     });
 
-    it('updates the grid cell size in whole meters', () => {
+    it('updates the grid cell size in whole meters on blur', () => {
         render(<Sidebar />);
 
         const cell = screen.getByLabelText(/Cellule de grille \(m\)/i) as HTMLInputElement;
 
         fireEvent.change(cell, { target: { value: '2' } });
+        expect(useDrawingStore.getState().cellSizeMeters).toBe(1);
+
+        fireEvent.blur(cell);
 
         expect(useDrawingStore.getState().cellSizeMeters).toBe(2);
+    });
+
+    it('falls back to the integer part then to the old value on invalid blur (US-037)', () => {
+        render(<Sidebar />);
+
+        const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
+
+        // Non-integer value: the integer part is committed.
+        fireEvent.change(width, { target: { value: '12.9' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+
+        // Still invalid (empty): the previous value is restored.
+        fireEvent.change(width, { target: { value: '' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+
+        // Still invalid (< 1): the previous value is restored.
+        fireEvent.change(width, { target: { value: '0' } });
+        fireEvent.blur(width);
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(12);
+    });
+
+    it('commits the field dimensions on Enter, like on blur (US-037)', () => {
+        render(<Sidebar />);
+
+        const width = screen.getByLabelText(/Largeur \(m\)/i) as HTMLInputElement;
+
+        fireEvent.change(width, { target: { value: '25' } });
+        fireEvent.keyDown(width, { key: 'Enter' });
+
+        expect(useDrawingStore.getState().fieldWidthMeters).toBe(25);
     });
 });

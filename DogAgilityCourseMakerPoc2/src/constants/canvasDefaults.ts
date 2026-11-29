@@ -37,13 +37,22 @@ export const FIELD_DEAD_ZONE_PX = 60;
  */
 export const cellSizePx = (meters: number): number => meters * METERS_TO_PX;
 
-/** Default drawing colors for obstacles on the canvas. */
-export const OBSTACLE_PRIMARY_COLOR = '#1155FF';
-/** Secondary color (contact zones and details), readable on the light background. */
-export const OBSTACLE_SECONDARY_COLOR = '#F59E0B';
+/** Default primary drawing color for obstacles (US-036: the user can
+ * change it in the sidebar; the choice is persisted in localStorage). */
+export const DEFAULT_OBSTACLE_PRIMARY_COLOR = '#1155FF';
+/** Default secondary color (contact zones and details), readable on the
+ * light background; user-configurable since US-036. */
+export const DEFAULT_OBSTACLE_SECONDARY_COLOR = '#F59E0B';
 
-/** Drawing area background: near-white, like a course-plan sheet. */
+/** Field sheet background: near-white, like a course-plan sheet laid on
+ * the gray support (US-034). */
 export const CANVAS_BACKGROUND = '#F8FAFC';
+/** Color of the support around the field sheet (US-034): the whole area
+ * outside the field rectangle looks like a sheet of paper laid on a gray
+ * table. No shadow is added. The dead zone (60 px) already contains the
+ * rulers: its width is at least twice the ruler label size (about 30 px),
+ * so the labels stay fully on the gray support. */
+export const FIELD_SUPPORT_COLOR = '#ccdae9';
 
 /** Visual style of the grid overlay. */
 export const GRID_STROKE = '#000';
@@ -121,6 +130,15 @@ export const TUNNEL_LENGTHS_BY_TYPE: Record<'tunnel6m' | 'tunnel5m' | 'tunnel4m'
     tunnel4m: 400,
     tunnel3m: 300,
 };
+
+/**
+ * Whether the obstacle type is a tunnel (US-039): tunnels are kept at the
+ * beginning of the single obstacles array so they always render under the
+ * other obstacles.
+ * @param type - the obstacle type to test
+ * @returns true when the type is one of the tunnel sub-types
+ */
+export const isTunnelType = (type: ObstacleType): boolean => type in TUNNEL_LENGTHS_BY_TYPE;
 
 // Visible horizontal lengths (slope projection) for the long
 // of length: the inclined body loses sqrt(length² - height²) in canvas px.

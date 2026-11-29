@@ -19,14 +19,15 @@ describe('useDrawingStore (slices combinées)', () => {
             obstacles: [],
             selectedId: null,
             cellSizeMeters: 1,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
+            secondaryColor: '#F59E0B',
             currentShapeType: 'jump',
             importError: null,
         });
     });
 
     it("addShape utilise les préférences de l'outil sans sélectionner le nouvel obstacle", () => {
-        useDrawingStore.setState({ currentColor: '#ff0000', currentShapeType: 'seesaw' });
+        useDrawingStore.setState({ primaryColor: '#ff0000', currentShapeType: 'seesaw' });
 
         useDrawingStore.getState().addShape(10, 20);
 
@@ -103,12 +104,12 @@ describe('useDrawingStore (slices combinées)', () => {
         expect(useDrawingStore.getState().importError).toEqual({ code: 'import.errors.invalidJson' });
     });
 
-    it('setCurrentColor / setCurrentShapeType modifient les préférences', () => {
-        useDrawingStore.getState().setCurrentColor('#00ff00');
-        useDrawingStore.getState().setCurrentShapeType('aFrame');
+    it('setPrimaryColor / setSecondaryColor modifient les couleurs globales (US-036)', () => {
+        useDrawingStore.getState().setPrimaryColor('#00ff00');
+        useDrawingStore.getState().setSecondaryColor('#ff00ff');
 
-        expect(useDrawingStore.getState().currentColor).toBe('#00ff00');
-        expect(useDrawingStore.getState().currentShapeType).toBe('aFrame');
+        expect(useDrawingStore.getState().primaryColor).toBe('#00ff00');
+        expect(useDrawingStore.getState().secondaryColor).toBe('#ff00ff');
     });
 
     it("addShape n'ajoute rien quand aucun outil n'est actif", () => {
@@ -148,5 +149,34 @@ describe('useDrawingStore (slices combinées)', () => {
         useDrawingStore.getState().addShape(100, 200);
 
         expect(useDrawingStore.getState().obstacles[0].points).toBeUndefined();
+    });
+
+    it('addShape inserts a tunnel at the beginning so it renders under the others (US-039)', () => {
+        useDrawingStore.setState({ currentShapeType: 'jump' });
+        useDrawingStore.getState().addShape(10, 10);
+        useDrawingStore.getState().addShape(50, 50);
+
+        // Now place a tunnel: it must land at index 0 (single array).
+        useDrawingStore.setState({ currentShapeType: 'tunnel5m' });
+        useDrawingStore.getState().addShape(100, 100);
+
+        const obstacles = useDrawingStore.getState().obstacles;
+        expect(obstacles).toHaveLength(3);
+        expect(obstacles[0].type).toBe('tunnel5m');
+        expect(obstacles[1].type).toBe('jump');
+        expect(obstacles[2].type).toBe('jump');
+    });
+
+    it('addShape keeps non-tunnel obstacles at the end of the single array (US-039)', () => {
+        useDrawingStore.setState({ currentShapeType: 'tunnel3m' });
+        useDrawingStore.getState().addShape(10, 10);
+
+        useDrawingStore.setState({ currentShapeType: 'oxer' });
+        useDrawingStore.getState().addShape(50, 50);
+
+        const obstacles = useDrawingStore.getState().obstacles;
+        expect(obstacles).toHaveLength(2);
+        expect(obstacles[0].type).toBe('tunnel3m');
+        expect(obstacles[1].type).toBe('oxer');
     });
 });
