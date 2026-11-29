@@ -1,7 +1,9 @@
 import { createSelector } from './createSelector';
 import type { DrawingState } from './storeTypes';
 import type { Obstacle } from '../types/obstacleTypes';
+import type { AnchorNodes } from '../types/anchorTypes';
 import type { ImportError } from '../schemas/courseSchema';
+import { getAnchorNodes } from '../services/anchorNodes';
 
 /**
  * Store selectors: to be used with `useDrawingStore(selector)`.
@@ -70,4 +72,25 @@ export const selectObstacleCount = (state: DrawingState): number => state.obstac
 export const selectHasSelection = createSelector(
     selectSelectedId,
     (selectedId): boolean => selectedId !== null,
+);
+
+// Derived data: the trajectory anchor nodes of every obstacle (US-042)
+/**
+ * Memoized selector: the trajectory anchor nodes of every obstacle, keyed
+ * by obstacle identifier (world canvas px, entry/exit semantics US-042).
+ * Recomputed only when the obstacles array reference changes.
+ * @param state - the store state
+ * @returns a map of obstacle id -> anchor nodes
+ */
+export const selectObstacleAnchorNodes = createSelector(
+    selectObstacles,
+    (obstacles): Map<string, AnchorNodes> => {
+        const nodes = new Map<string, AnchorNodes>();
+
+        for (const obstacle of obstacles) {
+            nodes.set(obstacle.id, getAnchorNodes(obstacle));
+        }
+
+        return nodes;
+    },
 );

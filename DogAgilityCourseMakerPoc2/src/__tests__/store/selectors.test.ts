@@ -7,6 +7,7 @@ import {
     selectObstacleById,
     selectObstacleCount,
     selectHasSelection,
+    selectObstacleAnchorNodes,
 } from '../../store/selectors';
 import { useDrawingStore } from '../../store/useDrawingStore';
 import type { Obstacle } from '../../types/obstacleTypes';
@@ -73,5 +74,32 @@ describe('store selectors', () => {
         });
 
         expect(selectHasSelection(useDrawingStore.getState())).toBe(false);
+    });
+
+    it('selectObstacleAnchorNodes computes the anchor nodes of every obstacle (US-042)', () => {
+        const nodes = selectObstacleAnchorNodes(useDrawingStore.getState());
+
+        expect(nodes.size).toBe(2);
+        // Jump at (0, 0), no rotation: nodes 8 px on each side of the center
+        // (40 cm depth / 2.5 / 2).
+        expect(nodes.get('a')?.entry).toEqual({ x: -8, y: 0 });
+        expect(nodes.get('a')?.exit).toEqual({ x: 8, y: 0 });
+        expect(nodes.get('a')?.directional).toBe(false);
+        expect(nodes.get('b')?.entry).toEqual({ x: -8, y: 0 });
+    });
+
+    it('selectObstacleAnchorNodes stays memoized and refreshes with the obstacles', () => {
+        const state = useDrawingStore.getState();
+
+        expect(selectObstacleAnchorNodes(state)).toBe(selectObstacleAnchorNodes(state));
+
+        act(() => {
+            useDrawingStore.setState({ obstacles: [makeObstacle('c')] });
+        });
+
+        const refreshed = selectObstacleAnchorNodes(useDrawingStore.getState());
+
+        expect(refreshed.size).toBe(1);
+        expect(refreshed.has('c')).toBe(true);
     });
 });
