@@ -41,6 +41,10 @@ test.describe('Course numbers and trajectories (US-043)', () => {
     await placeNumber(page, 320, 220);
     await placeNumber(page, 480, 320);
 
+    // The estimated course length (obstacles + Bezier trajectories) is
+    // reported in the status bar, in whole meters (US-044).
+    await expect(page.getByTestId('status-length')).toHaveText(/Course length: \d+ m/);
+
     const course = await exportCourse(page);
 
     expect(course.waypoints).toHaveLength(2);

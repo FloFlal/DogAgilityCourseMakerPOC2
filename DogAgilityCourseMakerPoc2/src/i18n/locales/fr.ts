@@ -80,6 +80,7 @@ export const fr = {
             count: 'Obstacles : {{count}}',
             type: 'Sélection : {{type}}',
             position: 'x {{x}} px — y {{y}} px',
+            length: 'Longueur du parcours : {{length}} m',
         },
         // Erreurs d'import de parcours : le schéma/le service renvoient des
         // codes (review A5), l'interface les traduit dans la langue courante.
