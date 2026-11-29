@@ -43,6 +43,7 @@ const FieldNumberInput: React.FC<FieldNumberInputProps> = ({ id, label, value, o
     // Re-sync the draft when the committed value changes externally
     // (import, reset…).
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- local draft sync with the committed store value
         setDraft(String(value));
     }, [value]);
 
