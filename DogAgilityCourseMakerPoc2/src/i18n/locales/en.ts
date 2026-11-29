@@ -26,6 +26,8 @@ export const en = {
             tunnel4m: 'Tunnel 4 m',
             tunnel3m: 'Tunnel 3 m',
             colorGroup: 'Color selection',
+            primaryColorLabel: 'Primary color',
+            secondaryColorLabel: 'Secondary color',
             colorTitle: 'Colors',
             selectedTitle: 'Selected element',
             delete: 'Delete',

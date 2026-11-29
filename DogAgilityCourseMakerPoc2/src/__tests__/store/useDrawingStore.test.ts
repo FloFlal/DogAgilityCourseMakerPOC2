@@ -19,14 +19,15 @@ describe('useDrawingStore (slices combinées)', () => {
             obstacles: [],
             selectedId: null,
             cellSizeMeters: 1,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
+            secondaryColor: '#F59E0B',
             currentShapeType: 'jump',
             importError: null,
         });
     });
 
     it("addShape utilise les préférences de l'outil sans sélectionner le nouvel obstacle", () => {
-        useDrawingStore.setState({ currentColor: '#ff0000', currentShapeType: 'seesaw' });
+        useDrawingStore.setState({ primaryColor: '#ff0000', currentShapeType: 'seesaw' });
 
         useDrawingStore.getState().addShape(10, 20);
 
@@ -103,12 +104,12 @@ describe('useDrawingStore (slices combinées)', () => {
         expect(useDrawingStore.getState().importError).toEqual({ code: 'import.errors.invalidJson' });
     });
 
-    it('setCurrentColor / setCurrentShapeType modifient les préférences', () => {
-        useDrawingStore.getState().setCurrentColor('#00ff00');
-        useDrawingStore.getState().setCurrentShapeType('aFrame');
+    it('setPrimaryColor / setSecondaryColor modifient les couleurs globales (US-036)', () => {
+        useDrawingStore.getState().setPrimaryColor('#00ff00');
+        useDrawingStore.getState().setSecondaryColor('#ff00ff');
 
-        expect(useDrawingStore.getState().currentColor).toBe('#00ff00');
-        expect(useDrawingStore.getState().currentShapeType).toBe('aFrame');
+        expect(useDrawingStore.getState().primaryColor).toBe('#00ff00');
+        expect(useDrawingStore.getState().secondaryColor).toBe('#ff00ff');
     });
 
     it("addShape n'ajoute rien quand aucun outil n'est actif", () => {

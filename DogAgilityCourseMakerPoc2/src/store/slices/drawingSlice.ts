@@ -33,7 +33,9 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
 
     // Actions
     addShape: (x: number, y: number): void => {
-        const { cellSizeMeters, currentColor, currentShapeType } = get();
+        // fill keeps the schema-required legacy color (import compat):
+        // it stores the global primary color (US-036).
+        const { cellSizeMeters, primaryColor, currentShapeType } = get();
 
         // No active tool: clicking the background places nothing.
         if (currentShapeType === null) return;
@@ -49,7 +51,7 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
             y: y,
             width: size?.width ?? cellSizePx(cellSizeMeters),
             height: size?.height ?? cellSizePx(cellSizeMeters),
-            fill: currentColor,
+            fill: primaryColor,
             rotation: 0,
         };
 

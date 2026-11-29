@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useDrawingStore } from '../store/useDrawingStore';
 import {
     selectCellSizeMeters,
-    selectCurrentColor,
+    selectPrimaryColor,
+    selectSecondaryColor,
     selectCurrentShapeType,
     selectFieldLengthMeters,
     selectFieldWidthMeters,
@@ -104,8 +105,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     const { t } = useTranslation();
 
     // Atomic selectors: each field is subscribed individually
-    const currentColor = useDrawingStore(selectCurrentColor);
-    const setCurrentColor = useDrawingStore((state) => state.setCurrentColor);
+    // Global obstacle colors (US-036): two independent inputs; changing a
+    // color re-renders every placed obstacle (the components read the store).
+    const primaryColor = useDrawingStore(selectPrimaryColor);
+    const setPrimaryColor = useDrawingStore((state) => state.setPrimaryColor);
+    const secondaryColor = useDrawingStore(selectSecondaryColor);
+    const setSecondaryColor = useDrawingStore((state) => state.setSecondaryColor);
     const currentShapeType = useDrawingStore(selectCurrentShapeType);
     const setCurrentShapeType = useDrawingStore((state) => state.setCurrentShapeType);
     const selectedId = useDrawingStore(selectSelectedId);
@@ -391,21 +396,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                     onToggle={() => toggleSection('color')}
                 >
                     <div role="group" aria-label={t('sidebar.colorGroup')} className="flex flex-col gap-2">
-                        <label
-                            htmlFor="obstacle-color"
-                            className="sr-only"
-                        >
-                            {t('sidebar.colorTitle')}
-                        </label>
+                        {/* US-036: the old single test picker is replaced by
+                            two independent, labeled color inputs; both apply
+                            globally (already-placed obstacles included) and
+                            persist in localStorage. */}
                         <div className="flex items-center gap-3 bg-slate-700 p-2 rounded-lg border border-slate-600">
+                            <label htmlFor="primary-color" className="flex-1 text-sm text-slate-300">
+                                {t('sidebar.primaryColorLabel')}
+                            </label>
                             <input
                                 type="color"
-                                id="obstacle-color"
-                                value={currentColor}
-                                onChange={(e) => setCurrentColor(e.target.value)}
+                                id="primary-color"
+                                value={primaryColor}
+                                onChange={(e) => setPrimaryColor(e.target.value)}
+                                aria-label={t('sidebar.primaryColorLabel')}
                                 className="w-10 h-10 rounded cursor-pointer bg-transparent border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
                             />
-                            <span className="font-mono text-sm uppercase text-slate-300">{currentColor}</span>
+                            <span className="font-mono text-sm uppercase text-slate-300">{primaryColor}</span>
+                        </div>
+                        <div className="flex items-center gap-3 bg-slate-700 p-2 rounded-lg border border-slate-600">
+                            <label htmlFor="secondary-color" className="flex-1 text-sm text-slate-300">
+                                {t('sidebar.secondaryColorLabel')}
+                            </label>
+                            <input
+                                type="color"
+                                id="secondary-color"
+                                value={secondaryColor}
+                                onChange={(e) => setSecondaryColor(e.target.value)}
+                                aria-label={t('sidebar.secondaryColorLabel')}
+                                className="w-10 h-10 rounded cursor-pointer bg-transparent border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                            />
+                            <span className="font-mono text-sm uppercase text-slate-300">{secondaryColor}</span>
                         </div>
                     </div>
                 </CollapsibleSection>

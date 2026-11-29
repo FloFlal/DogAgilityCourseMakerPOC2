@@ -9,13 +9,13 @@ import { LongJump } from '../../obstacles/longJump';
 import { Tire } from '../../obstacles/tire';
 import { Tunnel } from '../../obstacles/tunnel';
 import { WeavePols } from '../../obstacles/weavePols';
+import { useDrawingStore } from '../../store/useDrawingStore';
+import { selectPrimaryColor, selectSecondaryColor } from '../../store/selectors';
 import {
     A_FRAME_DEFAULTS,
     DOG_WALK_DEFAULTS,
     JUMP_DEFAULTS,
-    OBSTACLE_PRIMARY_COLOR,
     OBSTACLE_RATIO,
-    OBSTACLE_SECONDARY_COLOR,
     OXER_DEFAULTS,
     LONG_JUMP_DEFAULTS,
     SEMI_WEAVE_POLES_DEFAULTS,
@@ -42,6 +42,11 @@ export const ObstaclesLayer: React.FC<ObstaclesLayerProps> = ({
     onTransformEnd,
     onPointsChange,
 }) => {
+    // Global obstacle colors (US-036): read from the store so a color
+    // change re-renders every placed obstacle at once.
+    const primaryColor = useDrawingStore(selectPrimaryColor);
+    const secondaryColor = useDrawingStore(selectSecondaryColor);
+
     const buildCommonProps = (shape: ObstaclesLayerProps['shapes'][number]): BaseObstacleProps => {
         const isSelected = shape.id === selectedId;
 
@@ -54,8 +59,8 @@ export const ObstaclesLayer: React.FC<ObstaclesLayerProps> = ({
             rotation: shape.rotation,
             draggable: true,
             isSelected,
-            primaryColor: OBSTACLE_PRIMARY_COLOR,
-            secondaryColor: OBSTACLE_SECONDARY_COLOR,
+            primaryColor,
+            secondaryColor,
             onClick: (e): void => {
                 e.cancelBubble = true; // avoid click on Stage
                 onSelect(shape.id);

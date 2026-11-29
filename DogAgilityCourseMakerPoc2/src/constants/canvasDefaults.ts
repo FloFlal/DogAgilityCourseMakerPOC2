@@ -37,10 +37,12 @@ export const FIELD_DEAD_ZONE_PX = 60;
  */
 export const cellSizePx = (meters: number): number => meters * METERS_TO_PX;
 
-/** Default drawing colors for obstacles on the canvas. */
-export const OBSTACLE_PRIMARY_COLOR = '#1155FF';
-/** Secondary color (contact zones and details), readable on the light background. */
-export const OBSTACLE_SECONDARY_COLOR = '#F59E0B';
+/** Default primary drawing color for obstacles (US-036: the user can
+ * change it in the sidebar; the choice is persisted in localStorage). */
+export const DEFAULT_OBSTACLE_PRIMARY_COLOR = '#1155FF';
+/** Default secondary color (contact zones and details), readable on the
+ * light background; user-configurable since US-036. */
+export const DEFAULT_OBSTACLE_SECONDARY_COLOR = '#F59E0B';
 
 /** Field sheet background: near-white, like a course-plan sheet laid on
  * the gray support (US-034). */

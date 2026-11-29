@@ -8,7 +8,7 @@ describe('Sidebar tunnel tools (US-020)', () => {
         useDrawingStore.setState({
             obstacles: [],
             selectedId: null,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
             currentShapeType: null,
             importError: null,
         });
@@ -37,7 +37,7 @@ describe('Sidebar accessibilité', () => {
         useDrawingStore.setState({
             obstacles: [],
             selectedId: null,
-            currentColor: '#3b82f6',
+            primaryColor: '#3b82f6',
             currentShapeType: 'jump',
             importError: null,
         });
@@ -185,16 +185,20 @@ describe('Sidebar accessibilité', () => {
         expect(screen.getByText(/La couleur de remplissage doit être un code hexadécimal valide/)).toBeTruthy();
     });
 
-    it('le champ couleur a un label associé', () => {
+    it('les champs couleur ont des labels associés (US-036)', () => {
         render(<Sidebar />);
 
         fireEvent.click(screen.getByRole('button', { name: 'Couleurs' }));
 
-        const label = document.querySelector('label[for="obstacle-color"]');
-        const input = document.getElementById('obstacle-color');
+        const primaryLabel = document.querySelector('label[for="primary-color"]');
+        const primaryInput = document.getElementById('primary-color');
+        const secondaryLabel = document.querySelector('label[for="secondary-color"]');
+        const secondaryInput = document.getElementById('secondary-color');
 
-        expect(label).toBeTruthy();
-        expect(input?.tagName).toBe('INPUT');
+        expect(primaryLabel).toBeTruthy();
+        expect(primaryInput?.tagName).toBe('INPUT');
+        expect(secondaryLabel).toBeTruthy();
+        expect(secondaryInput?.tagName).toBe('INPUT');
     });
 
     it('le bouton de suppression est accessible par son nom', () => {
@@ -255,6 +259,47 @@ describe('Sidebar overlay auto-close (US-038)', () => {
 
         expect(() => fireEvent.click(screen.getByRole('button', { name: /bascule/i }))).not.toThrow();
         expect(useDrawingStore.getState().currentShapeType).toBe('seesaw');
+    });
+});
+
+describe('Sidebar color inputs (US-036)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            selectedId: null,
+            currentShapeType: null,
+            importError: null,
+            primaryColor: '#1155FF',
+            secondaryColor: '#F59E0B',
+        });
+        window.localStorage.clear();
+    });
+
+    it('exposes two independent labeled color inputs', () => {
+        render(<Sidebar />);
+
+        const primary = screen.getByLabelText('Couleur primaire') as HTMLInputElement;
+        const secondary = screen.getByLabelText('Couleur secondaire') as HTMLInputElement;
+
+        expect(primary.getAttribute('type')).toBe('color');
+        expect(secondary.getAttribute('type')).toBe('color');
+        // jsdom normalizes the value of a color input to lowercase.
+        expect(primary.value.toLowerCase()).toBe('#1155ff');
+        expect(secondary.value.toLowerCase()).toBe('#f59e0b');
+    });
+
+    it('updates the global colors and persists them in localStorage', () => {
+        render(<Sidebar />);
+
+        fireEvent.change(screen.getByLabelText('Couleur primaire'), { target: { value: '#ff0000' } });
+        fireEvent.change(screen.getByLabelText('Couleur secondaire'), { target: { value: '#00ff00' } });
+
+        const state = useDrawingStore.getState();
+        expect(state.primaryColor).toBe('#ff0000');
+        expect(state.secondaryColor).toBe('#00ff00');
+
+        const stored = JSON.parse(window.localStorage.getItem('dogAgilityCourseMaker.colors') ?? '{}');
+        expect(stored).toEqual({ primaryColor: '#ff0000', secondaryColor: '#00ff00' });
     });
 });
 

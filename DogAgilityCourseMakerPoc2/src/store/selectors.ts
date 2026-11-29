@@ -21,7 +21,10 @@ export const selectFieldWidthMeters = (state: DrawingState): number => state.fie
 /** Returns the field length, in meters (US-033). */
 export const selectFieldLengthMeters = (state: DrawingState): number => state.fieldLengthMeters;
 /** Returns the current color applied to new obstacles. */
-export const selectCurrentColor = (state: DrawingState): string => state.currentColor;
+/** Global primary obstacle color (US-036). */
+export const selectPrimaryColor = (state: DrawingState): string => state.primaryColor;
+/** Global secondary obstacle color (US-036). */
+export const selectSecondaryColor = (state: DrawingState): string => state.secondaryColor;
 /** Returns the current obstacle type selected in the toolbar. */
 export const selectCurrentShapeType = (state: DrawingState): DrawingState['currentShapeType'] =>
     state.currentShapeType;
