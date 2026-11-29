@@ -29,13 +29,19 @@ export interface Waypoint {
   relX: number;
   relY: number;
   /**
-   * Local control-point offset, in obstacle local px (un-rotated). It is
-   * applied at the attached node for the incoming curve and at the
-   * opposite node for the outgoing curve. When absent, each control point
-   * extends outward from its corresponding node (see trajectoryGeometry.ts).
+   * Local control-point offset for the incoming curve, in obstacle local
+   * px (un-rotated). When absent, the control point extends outward from
+   * the attached node (see trajectoryGeometry.ts).
    */
   ctrlRelX?: number;
   ctrlRelY?: number;
+  /**
+   * Local control-point offset for the outgoing curve, in obstacle local
+   * px (un-rotated), relative to the opposite node. Older courses without
+   * this value reuse ctrlRelX/ctrlRelY for the outgoing curve.
+   */
+  outCtrlRelX?: number;
+  outCtrlRelY?: number;
 }
 
 /**

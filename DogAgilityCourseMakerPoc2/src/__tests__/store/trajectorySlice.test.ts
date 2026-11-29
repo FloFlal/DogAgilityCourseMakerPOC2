@@ -176,6 +176,20 @@ describe('trajectorySlice (US-043)', () => {
             expect(waypoint.ctrlRelY).toBe(-44);
         });
 
+        it('stores the outgoing Bezier control offset independently', () => {
+            useDrawingStore.setState({ waypoints: [makeWaypoint('w1')] });
+
+            act(() => {
+                useDrawingStore.getState().setWaypointOutputControlOffset('w1', 18, -27);
+            });
+
+            const waypoint = useDrawingStore.getState().waypoints[0];
+
+            expect(waypoint.outCtrlRelX).toBe(18);
+            expect(waypoint.outCtrlRelY).toBe(-27);
+            expect(waypoint.ctrlRelX).toBeUndefined();
+        });
+
         it('selects a number and deselects the obstacle (mutual exclusion)', () => {
             useDrawingStore.setState({ selectedId: UUID_A });
 

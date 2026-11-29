@@ -116,6 +116,28 @@ describe('TrajectoriesLayer (US-043)', () => {
         expect(handles).toHaveLength(1);
     });
 
+    it('shows a separate draggable control handle at the trajectory output node', () => {
+        useDrawingStore.setState({
+            obstacles: [makeObstacle(UUID_A, 500), makeObstacle('obstacle-b', 700)],
+            waypoints: [
+                makeWaypoint('w1', {
+                    node: 'entry',
+                    outCtrlRelX: 25,
+                    outCtrlRelY: -12,
+                }),
+                makeWaypoint('w2', { obstacleId: 'obstacle-b', node: 'entry' }),
+            ],
+            currentShapeType: 'trajectory',
+        });
+
+        const { container } = renderLayer();
+        const outputHandle = Array.from(container.querySelectorAll('[data-testid="konva-circle"]')).find(
+            (circle) => circle.getAttribute('data-x') === '533' && circle.getAttribute('data-y') === '388',
+        );
+
+        expect(outputHandle).toBeDefined();
+    });
+
     it('does not show the control handles without the trajectory tool', () => {
         useDrawingStore.setState({ waypoints: [makeWaypoint('w1')] });
 

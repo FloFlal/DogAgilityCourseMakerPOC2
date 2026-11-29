@@ -34,6 +34,7 @@ export interface TrajectorySlice {
     deleteWaypoint: (id: string) => void;
     deleteAllWaypoints: () => void;
     setWaypointControlOffset: (id: string, ctrlRelX: number, ctrlRelY: number) => void;
+    setWaypointOutputControlOffset: (id: string, outCtrlRelX: number, outCtrlRelY: number) => void;
     setSelectedWaypointId: (id: string | null) => void;
     /** Replaces the whole waypoint list (course import). */
     setWaypoints: (waypoints: Waypoint[]) => void;
@@ -42,7 +43,7 @@ export interface TrajectorySlice {
 /**
  * Creates the trajectory slice: numbered waypoints, attachment to the
  * nearest anchor node, renumbering (implicit by array order) and
- * Bezier control-point editing.
+ * Incoming and outgoing Bezier control-point editing.
  * @param set - Zustand state setter
  * @param get - Zustand state getter
  * @returns the trajectory slice properties
@@ -112,6 +113,14 @@ export const createTrajectorySlice: StateCreator<DrawingState, [], [], Trajector
         set((state) => ({
             waypoints: state.waypoints.map((waypoint) =>
                 waypoint.id === id ? { ...waypoint, ctrlRelX, ctrlRelY } : waypoint,
+            ),
+        }));
+    },
+
+    setWaypointOutputControlOffset: (id: string, outCtrlRelX: number, outCtrlRelY: number): void => {
+        set((state) => ({
+            waypoints: state.waypoints.map((waypoint) =>
+                waypoint.id === id ? { ...waypoint, outCtrlRelX, outCtrlRelY } : waypoint,
             ),
         }));
     },
