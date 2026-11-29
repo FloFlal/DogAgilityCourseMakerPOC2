@@ -33,8 +33,9 @@ const CONNECTOR_OVERLAP_CM = 4;
  * tunnel is deselected or the anchor is right-clicked again; with the other
  * end pinned, the same rope pull curves the tube around the pin. Selecting
  * the tunnel reveals the anchors, deselecting hides them and clears any
- * pin. A length number (bare, unit-free) is displayed at the middle of the
- * tube.
+ * pin. A length number (bare, unit-free) is displayed in black with a small
+ * white halo, centered on the center point of the tunnel's first element
+ * (US-040), rendered above the tube elements but below the anchors.
  *
  * Rendering detail: hinge connectors (one rect joining the centers of two
  * consecutive segments, drawn under them) fill the wedge gaps that appear on
@@ -132,7 +133,12 @@ export const Tunnel: React.FC<TunnelProps> = ({
 
     const first = joints[0];
     const last = joints[joints.length - 1];
-    const middle = joints[Math.floor(joints.length / 2)];
+    // US-040: the length number sits on the center point of the tunnel's
+    // first element, i.e. the midpoint of the first chain segment.
+    const numberCenter = { x: (joints[0].x + joints[1].x) / 2, y: (joints[0].y + joints[1].y) / 2 };
+    const NUMBER_FONT_SIZE = 24;
+    /** Fixed label box width, so the text can be centered via offsetX. */
+    const NUMBER_BOX_WIDTH = 60;
 
     return (
         <Group
@@ -194,13 +200,24 @@ export const Tunnel: React.FC<TunnelProps> = ({
                 );
             })}
 
-            {/* bare length number (no unit), readable in the primary color */}
+            {/* Bare length number (no unit), in black with a small white
+                halo so it stays readable on any tube color (US-040). It is
+                centered horizontally and vertically on the center point of
+                the first element and rendered above the tube elements (last
+                child of the group, before the anchors). */}
             <Text
-                x={middle.x / ratio}
-                y={middle.y / ratio}
+                x={numberCenter.x / ratio}
+                y={numberCenter.y / ratio}
+                width={NUMBER_BOX_WIDTH}
+                offsetX={NUMBER_BOX_WIDTH / 2}
+                offsetY={NUMBER_FONT_SIZE / 2}
+                align="center"
                 text={String(length / 100)}
-                fontSize={24}
-                fill={primaryColor}
+                fontSize={NUMBER_FONT_SIZE}
+                fill="#000000"
+                stroke="#ffffff"
+                strokeWidth={3}
+                fillAfterStrokeEnabled={true}
                 listening={false}
             />
 
