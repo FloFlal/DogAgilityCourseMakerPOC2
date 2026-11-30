@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { act } from '@testing-library/react';
 import { useDrawingStore } from '../../store/useDrawingStore';
+import { getOutputControlWorldPosition } from '../../services/trajectoryGeometry';
 import type { Obstacle } from '../../types/obstacleTypes';
 import type { Waypoint } from '../../types/trajectoryTypes';
 
@@ -174,6 +175,24 @@ describe('trajectorySlice (US-043)', () => {
 
             expect(waypoint.ctrlRelX).toBe(33);
             expect(waypoint.ctrlRelY).toBe(-44);
+        });
+
+        it('keeps the outgoing control point in place when first editing the incoming control', () => {
+            const waypoint = makeWaypoint('w1');
+            const obstacle = makeObstacle(UUID_A, 500);
+            const initialOutputPosition = getOutputControlWorldPosition(waypoint, obstacle);
+            useDrawingStore.setState({ waypoints: [waypoint] });
+
+            act(() => {
+                useDrawingStore.getState().setWaypointControlOffset('w1', 33, -44);
+            });
+
+            const updatedWaypoint = useDrawingStore.getState().waypoints[0];
+            const updatedOutputPosition = getOutputControlWorldPosition(updatedWaypoint, obstacle);
+
+            expect(updatedOutputPosition).toEqual(initialOutputPosition);
+            expect(updatedWaypoint.ctrlRelX).toBe(33);
+            expect(updatedWaypoint.ctrlRelY).toBe(-44);
         });
 
         it('stores the outgoing Bezier control offset independently', () => {

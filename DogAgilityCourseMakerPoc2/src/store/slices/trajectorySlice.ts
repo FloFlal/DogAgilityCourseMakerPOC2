@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import { findNearestAttachment } from '../../services/trajectoryGeometry';
+import { findNearestAttachment, getDefaultControlOffset } from '../../services/trajectoryGeometry';
 import type { DrawingState } from '../storeTypes';
 import type { Waypoint } from '../../types/trajectoryTypes';
 
@@ -110,9 +110,37 @@ export const createTrajectorySlice: StateCreator<DrawingState, [], [], Trajector
     },
 
     setWaypointControlOffset: (id: string, ctrlRelX: number, ctrlRelY: number): void => {
+        const waypoint = get().waypoints.find((candidate) => candidate.id === id);
+        const obstacle = waypoint
+            ? get().obstacles.find((candidate) => candidate.id === waypoint.obstacleId)
+            : undefined;
+        const outputControlOffset = waypoint
+            && obstacle
+            && (waypoint.outCtrlRelX === undefined || waypoint.outCtrlRelY === undefined)
+            ? waypoint.ctrlRelX !== undefined && waypoint.ctrlRelY !== undefined
+                ? { x: waypoint.ctrlRelX, y: waypoint.ctrlRelY }
+                : getDefaultControlOffset(
+                      waypoint,
+                      obstacle,
+                      waypoint.node === 'entry' ? 'exit' : 'entry',
+                  )
+            : undefined;
+
         set((state) => ({
             waypoints: state.waypoints.map((waypoint) =>
-                waypoint.id === id ? { ...waypoint, ctrlRelX, ctrlRelY } : waypoint,
+                waypoint.id === id
+                    ? {
+                          ...waypoint,
+                          ctrlRelX,
+                          ctrlRelY,
+                          ...(outputControlOffset
+                              ? {
+                                    outCtrlRelX: outputControlOffset.x,
+                                    outCtrlRelY: outputControlOffset.y,
+                                }
+                              : {}),
+                      }
+                    : waypoint,
             ),
         }));
     },

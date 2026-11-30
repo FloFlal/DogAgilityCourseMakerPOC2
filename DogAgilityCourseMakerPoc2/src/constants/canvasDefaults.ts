@@ -74,9 +74,9 @@ export const WAYPOINT_DASH_COLOR = '#6B7280';
 /** Dash pattern of the number-to-node line, in px. */
 export const WAYPOINT_DASH_PATTERN = [6, 4];
 /** Stroke color of the automatic trajectory curves. */
-export const TRAJECTORY_COLOR = '#DC2626';
+export const TRAJECTORY_COLOR = '#0a0a0a';
 /** Stroke width of the automatic trajectory curves, in px. */
-export const TRAJECTORY_STROKE_WIDTH = 3;
+export const TRAJECTORY_STROKE_WIDTH = 1;
 /** Default length of a Bezier control point, from its node, in px (1 m). */
 export const TRAJECTORY_CONTROL_LENGTH_PX = METERS_TO_PX;
 
