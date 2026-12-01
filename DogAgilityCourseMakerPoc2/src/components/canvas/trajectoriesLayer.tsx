@@ -1,5 +1,6 @@
 import React from 'react';
 import { Circle, Group, Layer, Line, Rect, Text } from 'react-konva';
+import { useTranslation } from 'react-i18next';
 import { useDrawingStore } from '../../store/useDrawingStore';
 import {
     selectCurrentShapeType,
@@ -10,6 +11,11 @@ import {
     selectWaypoints,
 } from '../../store/selectors';
 import {
+    SEGMENT_LABEL_BG_COLOR,
+    SEGMENT_LABEL_CHAR_WIDTH_PX,
+    SEGMENT_LABEL_FONT_SIZE,
+    SEGMENT_LABEL_HEIGHT_PX,
+    SEGMENT_LABEL_PADDING_PX,
     TRAJECTORY_COLOR,
     TRAJECTORY_STROKE_WIDTH,
     WAYPOINT_DASH_COLOR,
@@ -21,11 +27,16 @@ import {
 } from '../../constants/canvasDefaults';
 import {
     controlOffsetFromWorld,
+    getBezierMidpoint,
     getControlWorldPosition,
     getOutputControlWorldPosition,
     getWaypointWorldPosition,
     outputControlOffsetFromWorld,
 } from '../../services/trajectoryGeometry';
+import {
+    estimateSegmentLengthMeters,
+    formatSegmentLengthMeters,
+} from '../../services/courseLength';
 import type { AnchorNode, AnchorNodes } from '../../types/anchorTypes';
 import type { KonvaDragEvent, KonvaMouseEvent, KonvaTapEvent, Obstacle } from '../../types/obstacleTypes';
 import type { Waypoint } from '../../types/trajectoryTypes';
@@ -51,8 +62,13 @@ const BIDIRECTIONAL_NODE_COLOR = '#9CA3AF';
  *   has its own draggable control handle;
  * - with no trajectory tool armed, the layer is not listening: it never
  *   blocks the obstacle interactions underneath.
+ *
+ * Every segment also carries a length label (US-049) at the middle of the
+ * curve: a small white square with the segment length in meters (one
+ * decimal, always shown) written in the trajectory color.
  */
 export const TrajectoriesLayer: React.FC = () => {
+    const { i18n } = useTranslation();
     const waypoints = useDrawingStore(selectWaypoints);
     const obstacles = useDrawingStore(selectObstacles);
     const anchorNodes = useDrawingStore(selectObstacleAnchorNodes);
@@ -116,6 +132,42 @@ export const TrajectoriesLayer: React.FC = () => {
                     listening={false}
                 />
             ))}
+
+            {/* Length label of each segment, at the middle of the curve (US-049) */}
+            {segments.map((segment) => {
+                const label = formatSegmentLengthMeters(estimateSegmentLengthMeters(segment.points), i18n.language);
+                const labelWidth = label.length * SEGMENT_LABEL_CHAR_WIDTH_PX + 2 * SEGMENT_LABEL_PADDING_PX;
+                const midpoint = getBezierMidpoint(segment.points);
+
+                return (
+                    <Group
+                        key={`segment-length-${segment.fromWaypointId}-${segment.toWaypointId}`}
+                        x={midpoint.x}
+                        y={midpoint.y}
+                        listening={false}
+                    >
+                        <Rect
+                            width={labelWidth}
+                            height={SEGMENT_LABEL_HEIGHT_PX}
+                            fill={SEGMENT_LABEL_BG_COLOR}
+                            offsetX={labelWidth / 2}
+                            offsetY={SEGMENT_LABEL_HEIGHT_PX / 2}
+                            listening={false}
+                        />
+                        <Text
+                            text={label}
+                            width={labelWidth}
+                            align="center"
+                            x={-labelWidth / 2}
+                            y={-SEGMENT_LABEL_HEIGHT_PX / 2 + 1}
+                            fill={TRAJECTORY_COLOR}
+                            fontSize={SEGMENT_LABEL_FONT_SIZE}
+                            fontStyle="bold"
+                            listening={false}
+                        />
+                    </Group>
+                );
+            })}
 
             {/* Dashed line from each number to its attachment node */}
             {waypoints.map((waypoint) => {

@@ -3,6 +3,8 @@ import { act } from '@testing-library/react';
 import {
     estimateBezierLength,
     estimateCourseLength,
+    estimateSegmentLengthMeters,
+    formatSegmentLengthMeters,
     getObstacleTraversalLength,
 } from '../../services/courseLength';
 import { selectEstimatedCourseLength } from '../../store/selectors';
@@ -53,6 +55,24 @@ describe('course length estimation (US-044)', () => {
 
             // More samples converge to the same value: stable within 1 px.
             expect(Math.abs(estimateBezierLength(points, 8) - estimateBezierLength(points, 64))).toBeLessThan(1);
+        });
+    });
+
+    describe('segment length label (US-049)', () => {
+        it('estimates one segment length in meters from its Bezier points', () => {
+            // Straight 30 px segment: 30 / 40 px per meter = 0.75 m.
+            expect(estimateSegmentLengthMeters([0, 0, 10, 0, 20, 0, 30, 0])).toBeCloseTo(0.75, 6);
+        });
+
+        it('formats the label with exactly one decimal in the UI language', () => {
+            // 0.75 m always shows one decimal, rounded half away from zero.
+            expect(formatSegmentLengthMeters(0.75, 'fr')).toBe('0,8 m');
+            expect(formatSegmentLengthMeters(0.75, 'en')).toBe('0.8 m');
+        });
+
+        it('keeps the trailing zero when the length is a whole number', () => {
+            expect(formatSegmentLengthMeters(5, 'en')).toBe('5.0 m');
+            expect(formatSegmentLengthMeters(5, 'fr')).toBe('5,0 m');
         });
     });
 
