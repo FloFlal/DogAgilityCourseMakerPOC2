@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createStraightChain, dragChainEnd } from '../../services/tunnelChain';
+import { anchorAbsolutePosition, createStraightChain, dragChainEnd } from '../../services/tunnelChain';
 import type { TunnelPoint } from '../../types/obstacleTypes';
 
 /** Max angular deviation (deg) between two consecutive segments. */
@@ -221,6 +221,23 @@ describe('tunnelChain', () => {
             });
 
             expect(bendAngles(result).every((angle) => angle <= MAX_BEND_DEG + 1e-6)).toBe(true);
+        });
+    });
+
+    describe('anchorAbsolutePosition (US-051)', () => {
+        it('returns the group world position plus the tip local position when the view is not panned', () => {
+            // Tip (25, 75) cm at ratio 2.5 = (10, 30) px local; group at
+            // (100, 200), no pan: absolute = (110, 230).
+            expect(anchorAbsolutePosition({ x: 0, y: 0 }, { x: 100, y: 200 }, { x: 25, y: 75 }, 2.5))
+                .toEqual({ x: 110, y: 230 });
+        });
+
+        it('adds the stage pan offset so the dragged anchor stays on the chain tip', () => {
+            // Same tip and group, view panned by (-60, 0): Konva drag
+            // positions are container coordinates, so the pan offset must
+            // be added on top of the world position.
+            expect(anchorAbsolutePosition({ x: -60, y: -40 }, { x: 100, y: 200 }, { x: 25, y: 75 }, 2.5))
+                .toEqual({ x: 50, y: 190 });
         });
     });
 });

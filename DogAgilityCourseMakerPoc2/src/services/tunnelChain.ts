@@ -254,3 +254,22 @@ export function dragChainEnd(
 
     return result;
 }
+
+/**
+ * Absolute (container) position of a chain tip for Konva's `dragBoundFunc`
+ * (US-051): Konva drag positions are expressed in container coordinates,
+ * so the stage pan offset (US-035) must be added on top of the group world
+ * position and the tip local position, otherwise the dragged anchor circle
+ * is drawn one pan offset away from the tunnel.
+ */
+export function anchorAbsolutePosition(
+    stagePos: { x: number; y: number },
+    groupPos: { x: number; y: number },
+    tip: TunnelPoint,
+    ratio: number,
+): { x: number; y: number } {
+    return {
+        x: stagePos.x + groupPos.x + tip.x / ratio,
+        y: stagePos.y + groupPos.y + tip.y / ratio,
+    };
+}
