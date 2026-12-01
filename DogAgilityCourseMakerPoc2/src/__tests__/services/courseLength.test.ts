@@ -57,13 +57,13 @@ describe('course length estimation (US-044)', () => {
     });
 
     describe('getObstacleTraversalLength', () => {
-        it('uses the FCI distance between the anchor nodes of a jump', () => {
-            // Jump anchors at +-hurdleDepth / 2 = +-20 cm -> 40 cm = 0.4 m.
+        it('uses the FCI distance between the physical extremities of a jump', () => {
+            // Jump extents at +-hurdleDepth / 2 = +-20 cm -> 40 cm = 0.4 m.
             expect(getObstacleTraversalLength(makeObstacle('a', 'jump', 300, 200))).toBeCloseTo(0.4, 6);
         });
 
-        it('uses the FCI distance between the anchor nodes of an oxer', () => {
-            // Oxer anchors at +-(spread + hurdleDepth) / 2 = +-50 cm -> 1 m.
+        it('uses the FCI distance between the physical extremities of an oxer', () => {
+            // Oxer extents at +-(spread + hurdleDepth) / 2 = +-50 cm -> 1 m.
             expect(getObstacleTraversalLength(makeObstacle('a', 'oxer', 300, 200))).toBeCloseTo(1, 6);
         });
 
@@ -73,7 +73,7 @@ describe('course length estimation (US-044)', () => {
         });
 
         it('uses the slope-projected visible length for the seesaw', () => {
-            // Seesaw anchors at +-SEESAW_VISIBLE_LENGTH / 2 -> 350 cm = 3.5 m.
+            // Seesaw extents at +-SEESAW_VISIBLE_LENGTH / 2 -> 350 cm = 3.5 m.
             expect(SEESAW_VISIBLE_LENGTH).toBe(350);
             expect(getObstacleTraversalLength(makeObstacle('a', 'seesaw', 300, 200))).toBeCloseTo(3.5, 6);
         });
@@ -92,29 +92,29 @@ describe('course length estimation (US-044)', () => {
 
         it('counts the traversal length of a single numbered obstacle', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200)];
-            const waypoints = [makeWaypoint('w1', 'a', 'exit', 8, 0)];
+            const waypoints = [makeWaypoint('w1', 'a', 'exit', 1, 0)];
 
             expect(estimateCourseLength(waypoints, obstacles)).toBeCloseTo(0.4, 6);
         });
 
         it('sums obstacle lengths and the straight trajectory between two colinear jumps', () => {
-            // Jumps 200 px apart: exit node (308, 200), entry node (492, 200),
-            // default control points colinear -> trajectory = 184 px = 4.6 m.
+            // Jumps 200 px apart: exit node (301, 200), entry node (499, 200),
+            // default control points colinear -> trajectory = 198 px = 4.95 m.
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
             const waypoints = [
-                makeWaypoint('w1', 'a', 'entry', -8, 0),
-                makeWaypoint('w2', 'b', 'entry', -8, 0),
+                makeWaypoint('w1', 'a', 'entry', -1, 0),
+                makeWaypoint('w2', 'b', 'entry', -1, 0),
             ];
 
-            expect(estimateCourseLength(waypoints, obstacles)).toBeCloseTo(5.4, 6);
+            expect(estimateCourseLength(waypoints, obstacles)).toBeCloseTo(5.75, 6);
         });
 
         it('increases when a control point bends the curve', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
-            const straight = [makeWaypoint('w1', 'a', 'entry', -8, 0), makeWaypoint('w2', 'b', 'entry', -8, 0)];
+            const straight = [makeWaypoint('w1', 'a', 'entry', -1, 0), makeWaypoint('w2', 'b', 'entry', -1, 0)];
             const bent = [
-                { ...makeWaypoint('w1', 'a', 'entry', -8, 0), ctrlRelX: 40, ctrlRelY: 100 },
-                makeWaypoint('w2', 'b', 'entry', -8, 0),
+                { ...makeWaypoint('w1', 'a', 'entry', -1, 0), ctrlRelX: 40, ctrlRelY: 100 },
+                makeWaypoint('w2', 'b', 'entry', -1, 0),
             ];
 
             expect(estimateCourseLength(bent, obstacles)).toBeGreaterThan(estimateCourseLength(straight, obstacles));
@@ -122,7 +122,7 @@ describe('course length estimation (US-044)', () => {
 
         it('skips waypoints whose obstacle disappeared', () => {
             const obstacles = [makeObstacle('b', 'jump', 500, 200)];
-            const waypoints = [makeWaypoint('w0', 'ghost', 'exit', 8, 0), makeWaypoint('w2', 'b', 'entry', -8, 0)];
+            const waypoints = [makeWaypoint('w0', 'ghost', 'exit', 1, 0), makeWaypoint('w2', 'b', 'entry', -1, 0)];
 
             expect(estimateCourseLength(waypoints, obstacles)).toBeCloseTo(0.4, 6);
         });
@@ -130,8 +130,8 @@ describe('course length estimation (US-044)', () => {
         it('grows when an obstacle moves away (live recompute)', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
             const waypoints = [
-                makeWaypoint('w1', 'a', 'entry', -8, 0),
-                makeWaypoint('w2', 'b', 'entry', -8, 0),
+                makeWaypoint('w1', 'a', 'entry', -1, 0),
+                makeWaypoint('w2', 'b', 'entry', -1, 0),
             ];
             const before = estimateCourseLength(waypoints, obstacles);
             const moved = [obstacles[0], { ...obstacles[1], x: 700 }];
@@ -148,8 +148,8 @@ describe('course length estimation (US-044)', () => {
         it('recomputes live when an obstacle moves', () => {
             const obstacles = [makeObstacle('a', 'jump', 300, 200), makeObstacle('b', 'jump', 500, 200)];
             const waypoints = [
-                makeWaypoint('w1', 'a', 'exit', 8, 0),
-                makeWaypoint('w2', 'b', 'entry', -8, 0),
+                makeWaypoint('w1', 'a', 'exit', 1, 0),
+                makeWaypoint('w2', 'b', 'entry', -1, 0),
             ];
 
             useDrawingStore.setState({ obstacles, waypoints });

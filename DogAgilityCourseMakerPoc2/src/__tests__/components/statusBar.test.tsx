@@ -73,7 +73,7 @@ describe('StatusBar (bandeau d\u2019informations, US-029)', () => {
     });
 
     it('displays the estimated course length in whole meters when numbers exist (US-044)', () => {
-        // Two jumps colinear (same y): 0.4 + 0.4 + 4.585 = 5.385 m -> 5 m.
+        // Two jumps colinear (same y): 0.4 + 0.4 + 4.935 = 5.735 m -> 6 m.
         const waypoint = (id: string, obstacleId: string, node: Waypoint['node'], relX: number): Waypoint => ({
             id,
             obstacleId,
@@ -84,13 +84,13 @@ describe('StatusBar (bandeau d\u2019informations, US-029)', () => {
 
         useDrawingStore.setState({
             obstacles: [makeObstacle('a'), { ...makeObstacle('b'), x: 320 }],
-            waypoints: [waypoint('w1', 'a', 'entry', -8), waypoint('w2', 'b', 'entry', -8)],
+            waypoints: [waypoint('w1', 'a', 'entry', -1), waypoint('w2', 'b', 'entry', -1)],
         });
 
         render(<StatusBar />);
 
         expect(screen.getByTestId('status-length').textContent).toContain('Longueur du parcours');
-        expect(screen.getByTestId('status-length').textContent).toContain('5');
+        expect(screen.getByTestId('status-length').textContent).toContain('6');
     });
 
     it('hides the course length when no number is placed (US-044)', () => {

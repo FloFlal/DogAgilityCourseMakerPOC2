@@ -3,7 +3,7 @@ import {
     TUNNEL_LENGTHS_BY_TYPE,
     isTunnelType,
 } from '../constants/canvasDefaults';
-import { getLocalAnchors } from './anchorNodes';
+import { getLocalTraversalExtents } from './anchorNodes';
 import { buildTrajectorySegments } from './trajectoryGeometry';
 import type { Obstacle } from '../types/obstacleTypes';
 import type { Waypoint } from '../types/trajectoryTypes';
@@ -58,8 +58,10 @@ export function estimateBezierLength(points: number[], sampleCount = BEZIER_SAMP
 
 /**
  * Estimated traversal length of an obstacle, in meters, from its
- * regulated (FCI) dimensions: the distance between its two anchor nodes
- * for every type, and the regulated tube length for the tunnels (their
+ * regulated (FCI) dimensions: the distance between its physical
+ * traversal extremities for every type (deliberately independent from
+ * the trajectory contact anchors, US-048), and the regulated tube length
+ * for the tunnels (their
  * FCI length is measured along the fabric, independent of the curve).
  * @param obstacle - the obstacle placed on the canvas
  * @returns the traversal length in meters
@@ -69,7 +71,7 @@ export function getObstacleTraversalLength(obstacle: Obstacle): number {
         return TUNNEL_LENGTHS_BY_TYPE[obstacle.type as keyof typeof TUNNEL_LENGTHS_BY_TYPE] / 100;
     }
 
-    const anchors = getLocalAnchors(obstacle);
+    const anchors = getLocalTraversalExtents(obstacle);
     const distanceCm = Math.hypot(
         anchors.exit.x - anchors.entry.x,
         anchors.exit.y - anchors.entry.y,

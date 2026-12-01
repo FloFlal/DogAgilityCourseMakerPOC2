@@ -48,7 +48,7 @@ describe('trajectorySlice (US-043)', () => {
 
             expect(waypoints).toHaveLength(1);
             expect(waypoints[0].obstacleId).toBe(UUID_A);
-            // A entry node sits at (492, 400), 12 px away; B entry (692) is farther.
+            // A entry node sits at (499, 400), 19 px away; B entry (699) is farther.
             expect(waypoints[0].node).toBe('entry');
             // Offset stored relative to the obstacle center: 480 - 500 = -20 px.
             expect(waypoints[0].relX).toBe(-20);
@@ -86,7 +86,7 @@ describe('trajectorySlice (US-043)', () => {
             useDrawingStore.setState({ waypoints: [makeWaypoint('w1', { relX: -20 })] });
 
             act(() => {
-                // Dropped near B entry (692, 400): switches obstacle.
+                // Dropped near B entry (699, 400): switches obstacle.
                 useDrawingStore.getState().moveWaypoint('w1', 690, 400);
             });
 

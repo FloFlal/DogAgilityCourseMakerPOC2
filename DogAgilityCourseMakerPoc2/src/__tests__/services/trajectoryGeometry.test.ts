@@ -54,7 +54,7 @@ describe('findNearestAttachment', () => {
     const jumpB = makeObstacle({ id: 'b', x: 700, y: 400 });
 
     it('attaches to the nearest node across all obstacles', () => {
-        // A entry node sits at (492, 400).
+        // A entry node sits at (499, 400).
         const attachment = findNearestAttachment(495, 400, [jumpA, jumpB]);
 
         expect(attachment?.obstacleId).toBe('a');
@@ -65,7 +65,7 @@ describe('findNearestAttachment', () => {
     });
 
     it('can attach to the exit node of the same obstacle', () => {
-        // A exit node sits at (508, 400), closer than B entry (692, 400).
+        // A exit node sits at (501, 400), closer than B entry (699, 400).
         const attachment = findNearestAttachment(510, 400, [jumpA, jumpB]);
 
         expect(attachment?.obstacleId).toBe('a');
@@ -75,7 +75,7 @@ describe('findNearestAttachment', () => {
 
     it('stores the offset in the obstacle local frame when rotated', () => {
         const rotated = makeObstacle({ id: 'r', x: 500, y: 400, rotation: 90 });
-        // Exit node of a 90-deg rotated jump: local (8, 0) -> world (500, 408).
+        // Exit node of a 90-deg rotated jump: local (1, 0) -> world (500, 401).
         const attachment = findNearestAttachment(500, 405, [rotated]);
 
         expect(attachment?.node).toBe('exit');
@@ -91,7 +91,7 @@ describe('findNearestAttachment', () => {
 
 describe('getDefaultControlOffset', () => {
     it('extends from the node perpendicular to the obstacle (away from the center)', () => {
-        // Jump entry node: local (-8, 0) px -> outward direction (-1, 0).
+        // Jump entry node: local (-1, 0) px -> outward direction (-1, 0).
         const offset = getDefaultControlOffset(makeWaypoint({ node: 'entry' }), makeObstacle());
 
         expect(offset).toEqual({ x: -TRAJECTORY_CONTROL_LENGTH_PX, y: 0 });
@@ -136,22 +136,22 @@ describe('getDefaultControlOffset', () => {
 
 describe('getControlWorldPosition / controlOffsetFromWorld', () => {
     it('converts the stored local offset into a world position', () => {
-        // Node entry world (492, 400) + offset (10, 20).
+        // Node entry world (499, 400) + offset (10, 20).
         const position = getControlWorldPosition(makeWaypoint({ node: 'entry', ctrlRelX: 10, ctrlRelY: 20 }), makeObstacle());
 
-        expect(position).toEqual({ x: 502, y: 420 });
+        expect(position).toEqual({ x: 509, y: 420 });
     });
 
     it('rotates the offset with the obstacle', () => {
-        // Local (10, 20) rotated 90 deg cw -> (-20, 10); node world (500, 392).
+        // Local (10, 20) rotated 90 deg cw -> (-20, 10); node world (500, 399).
         const position = getControlWorldPosition(makeWaypoint({ node: 'entry', ctrlRelX: 10, ctrlRelY: 20 }), makeObstacle({ rotation: 90 }));
 
-        expect(position).toEqual({ x: 480, y: 402 });
+        expect(position).toEqual({ x: 480, y: 409 });
     });
 
     it('falls back to the default perpendicular offset when undefined', () => {
         const position = getControlWorldPosition(makeWaypoint({ node: 'entry' }), makeObstacle());
-        const entryNode = { x: 500 - 8, y: 400 };
+        const entryNode = { x: 500 - 1, y: 400 };
 
         expect(position).toEqual({ x: entryNode.x - TRAJECTORY_CONTROL_LENGTH_PX, y: entryNode.y });
     });
@@ -179,17 +179,17 @@ describe('outgoing trajectory control point', () => {
         const position = getOutputControlWorldPosition(waypoint, obstacle);
         const offset = outputControlOffsetFromWorld(waypoint, obstacle, position.x, position.y);
 
-        // The output node is the obstacle exit at (508, 400).
-        expect(position).toEqual({ x: 538, y: 385 });
+        // The output node is the obstacle exit at (501, 400).
+        expect(position).toEqual({ x: 531, y: 385 });
         expect(offset.x).toBeCloseTo(30, 6);
         expect(offset.y).toBeCloseTo(-15, 6);
-        expect(getControlWorldPosition(waypoint, obstacle)).toEqual({ x: 502, y: 420 });
+        expect(getControlWorldPosition(waypoint, obstacle)).toEqual({ x: 509, y: 420 });
     });
 
     it('reuses legacy control offsets when an output offset is absent', () => {
         const waypoint = makeWaypoint({ node: 'entry', ctrlRelX: 10, ctrlRelY: 20 });
 
-        expect(getOutputControlWorldPosition(waypoint, makeObstacle())).toEqual({ x: 518, y: 420 });
+        expect(getOutputControlWorldPosition(waypoint, makeObstacle())).toEqual({ x: 511, y: 420 });
     });
 });
 
@@ -206,10 +206,10 @@ describe('buildTrajectorySegments', () => {
         const segments = buildTrajectorySegments(waypoints, [jumpA, jumpB]);
 
         expect(segments).toHaveLength(1);
-        // P0 = A exit (508, 400); P1 = default ctrl (40 px outward) = (548, 400);
-        // P2 = default ctrl of B entry (40 px outward = -x) = (652, 400);
-        // P3 = B entry (692, 400).
-        expect(segments[0].points).toEqual([508, 400, 548, 400, 652, 400, 692, 400]);
+        // P0 = A exit (501, 400); P1 = default ctrl (40 px outward) = (541, 400);
+        // P2 = default ctrl of B entry (40 px outward = -x) = (659, 400);
+        // P3 = B entry (699, 400).
+        expect(segments[0].points).toEqual([501, 400, 541, 400, 659, 400, 699, 400]);
         expect(segments[0].fromWaypointId).toBe('w1');
         expect(segments[0].toWaypointId).toBe('w2');
     });
@@ -226,7 +226,7 @@ describe('buildTrajectorySegments', () => {
 
         // Number 1 is on A's exit, so the segment leaves A via its entry.
         // Number 2 is on B's exit, so the segment enters B at that same node.
-        expect(segment.points).toEqual([492, 400, 452, 400, 748, 400, 708, 400]);
+        expect(segment.points).toEqual([499, 400, 459, 400, 741, 400, 701, 400]);
     });
 
     it('uses the outgoing waypoint control for the trajectory output node', () => {
@@ -239,9 +239,9 @@ describe('buildTrajectorySegments', () => {
 
         const [segment] = buildTrajectorySegments(waypoints, [jumpA, jumpB]);
 
-        // Outgoing control is offset from A exit (508, 400); incoming remains
+        // Outgoing control is offset from A exit (501, 400); incoming remains
         // the independent default offset from B entry.
-        expect(segment.points).toEqual([508, 400, 533, 388, 652, 400, 692, 400]);
+        expect(segment.points).toEqual([501, 400, 526, 388, 659, 400, 699, 400]);
     });
 
     it('produces one segment between each consecutive pair (N to N + 1)', () => {

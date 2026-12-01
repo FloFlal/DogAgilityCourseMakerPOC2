@@ -72,8 +72,8 @@ describe('TrajectoriesLayer (US-043)', () => {
 
         const { container } = renderLayer();
 
-        // A entry node sits at (492, 400); the number at (450, 400).
-        const links = getLinesByPoints(container, '[450,400,492,400]');
+        // A entry node sits at (499, 400); the number at (450, 400).
+        const links = getLinesByPoints(container, '[450,400,499,400]');
 
         expect(links).toHaveLength(1);
     });
@@ -90,7 +90,7 @@ describe('TrajectoriesLayer (US-043)', () => {
         const { container } = renderLayer();
 
         // The curve starts at A's exit and enters B at the node number 2 is attached to.
-        const curves = getLinesByPoints(container, '[508,400,548,400,652,400,692,400]');
+        const curves = getLinesByPoints(container, '[501,400,541,400,659,400,699,400]');
 
         expect(curves).toHaveLength(1);
     });
@@ -105,13 +105,13 @@ describe('TrajectoriesLayer (US-043)', () => {
 
         // Two anchor nodes for the single jump obstacle.
         const circles = Array.from(container.querySelectorAll('[data-testid="konva-circle"]'));
-        const nodes = circles.filter((c) => c.getAttribute('data-x') === '492' || c.getAttribute('data-x') === '508');
+        const nodes = circles.filter((c) => c.getAttribute('data-x') === '499' || c.getAttribute('data-x') === '501');
 
         expect(nodes.length).toBe(2);
 
         // The control handle sits at the node + the stored offset:
-        // entry node (492, 400) + (10, 20) = (502, 420).
-        const handles = circles.filter((c) => c.getAttribute('data-x') === '502' && c.getAttribute('data-y') === '420');
+        // entry node (499, 400) + (10, 20) = (509, 420).
+        const handles = circles.filter((c) => c.getAttribute('data-x') === '509' && c.getAttribute('data-y') === '420');
 
         expect(handles).toHaveLength(1);
     });
@@ -132,7 +132,7 @@ describe('TrajectoriesLayer (US-043)', () => {
 
         const { container } = renderLayer();
         const outputHandle = Array.from(container.querySelectorAll('[data-testid="konva-circle"]')).find(
-            (circle) => circle.getAttribute('data-x') === '533' && circle.getAttribute('data-y') === '388',
+            (circle) => circle.getAttribute('data-x') === '526' && circle.getAttribute('data-y') === '388',
         );
 
         expect(outputHandle).toBeDefined();
