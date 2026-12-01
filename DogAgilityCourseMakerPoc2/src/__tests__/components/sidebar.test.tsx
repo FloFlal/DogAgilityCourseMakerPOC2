@@ -455,3 +455,28 @@ describe('Sidebar trajectory tools (US-043)', () => {
         expect(useDrawingStore.getState().waypoints).toHaveLength(0);
     });
 });
+
+describe('Sidebar scrolling (US-046)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            selectedId: null,
+            importError: null,
+            currentShapeType: null,
+        });
+    });
+
+    it('scrolls the section area under a fixed header so every tool stays reachable', () => {
+        const { container } = render(<Sidebar />);
+
+        const aside = container.querySelector('aside');
+        const scrollable = aside?.querySelector('.overflow-y-auto');
+
+        expect(scrollable).toBeTruthy();
+        // The scrollable area fills the remaining height below the header.
+        expect(scrollable?.className).toContain('flex-1');
+        expect(scrollable?.className).toContain('min-h-0');
+        // The tool buttons live inside the scrollable area.
+        expect(scrollable?.querySelector('button')).toBeTruthy();
+    });
+});
