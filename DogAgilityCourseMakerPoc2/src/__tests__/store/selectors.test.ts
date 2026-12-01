@@ -80,12 +80,12 @@ describe('store selectors', () => {
         const nodes = selectObstacleAnchorNodes(useDrawingStore.getState());
 
         expect(nodes.size).toBe(2);
-        // Jump at (0, 0), no rotation: nodes 8 px on each side of the center
-        // (40 cm depth / 2.5 / 2).
-        expect(nodes.get('a')?.entry).toEqual({ x: -8, y: 0 });
-        expect(nodes.get('a')?.exit).toEqual({ x: 8, y: 0 });
+        // Jump at (0, 0), no rotation: nodes 1 px on each side of the center
+        // (5 cm bar thickness / 2.5 / 2, on the bar faces, US-048).
+        expect(nodes.get('a')?.entry).toEqual({ x: -1, y: 0 });
+        expect(nodes.get('a')?.exit).toEqual({ x: 1, y: 0 });
         expect(nodes.get('a')?.directional).toBe(false);
-        expect(nodes.get('b')?.entry).toEqual({ x: -8, y: 0 });
+        expect(nodes.get('b')?.entry).toEqual({ x: -1, y: 0 });
     });
 
     it('selectObstacleAnchorNodes stays memoized and refreshes with the obstacles', () => {
