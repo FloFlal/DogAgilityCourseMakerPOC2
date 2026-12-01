@@ -58,7 +58,7 @@ const App: React.FC = () => {
             {/* Desktop: static sidebar (w-80 = 320 px, equivalent of
                 SIDEBAR_WIDTH_PX in canvasDefaults.ts) + fluid canvas. */}
             {breakpoint === 'desktop' && (
-                <div className="flex h-screen w-screen overflow-hidden">
+                <div className="flex h-screen w-full overflow-hidden">
                     <Sidebar />
                     <div className="flex-1 min-w-0">
                         <CanvasArea />
@@ -70,7 +70,7 @@ const App: React.FC = () => {
                 as an overlay panel over the drawing (canvas keeps its
                 size: the overlay is absolutely positioned). */}
             {breakpoint === 'tablet' && (
-                <div className="flex h-screen w-screen overflow-hidden">
+                <div className="flex h-screen w-full overflow-hidden">
                     <SidebarRail isOpen={panelOpen} onOpen={openPanel} />
                     <div className="relative flex-1 min-w-0">
                         <CanvasArea />
@@ -89,7 +89,7 @@ const App: React.FC = () => {
             {/* Mobile: the sidebar becomes a dropdown menu under a compact
                 header; the canvas takes the remaining full width. */}
             {breakpoint === 'mobile' && (
-                <div className="flex h-screen w-screen flex-col overflow-hidden">
+                <div className="flex h-screen w-full flex-col overflow-hidden">
                     <header className="flex items-center justify-between gap-2 px-4 py-2 bg-slate-800 border-b border-slate-700 z-30">
                         <h1 className="text-base font-bold text-white truncate">{t('app.title')}</h1>
                         <button
