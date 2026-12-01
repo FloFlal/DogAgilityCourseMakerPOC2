@@ -223,6 +223,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                 )}
             </div>
 
+            {/* Scrollable content area (US-046): the header stays fixed and
+                the sections scroll inside the remaining height, so every
+                tool stays reachable when the sidebar content is taller
+                than the screen (desktop and tablet overlay layouts). */}
+            <div className="flex-1 min-h-0 overflow-y-auto">
+
             {/* Import error display: the store holds a structured i18n code
                 (schema/service produce codes, A5 review), translated here in
                 the current language; the detailed validation issues stay
@@ -535,6 +541,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                         />
                     </div>
                 </CollapsibleSection>
+            </div>
             </div>
         </aside>
     )
