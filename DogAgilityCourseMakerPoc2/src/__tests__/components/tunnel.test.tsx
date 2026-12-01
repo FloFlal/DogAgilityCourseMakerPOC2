@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Tunnel } from '../../obstacles/tunnel';
+import { mockDragState } from '../mocks/dragStage';
 import type { BaseObstacleProps, TunnelPoint } from '../../types/obstacleTypes';
 
 vi.mock('react-konva', async () => await import('./../mocks/reactKonva'));
@@ -101,6 +102,35 @@ describe('Tunnel', () => {
 
             expect(angle).toBeLessThanOrEqual(25 + 1e-6);
         }
+    });
+
+    it('keeps the dragged anchor exactly under the finger after panning the view (US-050)', () => {
+        const onPointsChange = vi.fn();
+        const props = { ...makeProps({ isSelected: true }), onPointsChange };
+        const { getAllByTestId } = render(
+            <Tunnel {...props} length={300} diameter={66} segmentLength={50} />,
+        );
+
+        // The fake stage returns the pan-aware world pointer (110, 230) px
+        // for a group at (100, 200): the target in local cm must be
+        // ((110 - 100) * 2.5, (230 - 200) * 2.5) = (25, 75), i.e. the exact
+        // finger position in world coords — not the container position that
+        // the old getPointerPosition() read shifted by the pan offset.
+        mockDragState.stage = {
+            getRelativePointerPosition: (): { x: number; y: number } => ({ x: 110, y: 230 }),
+        };
+
+        try {
+            fireEvent.drag(getAllByTestId('konva-circle')[0]);
+        } finally {
+            mockDragState.stage = null;
+        }
+
+        expect(onPointsChange).toHaveBeenCalledTimes(1);
+
+        const chain = onPointsChange.mock.calls[0][1] as TunnelPoint[];
+
+        expect(chain[0]).toEqual({ x: 25, y: 75 });
     });
 
     it('bends the chain around a pinned end without moving the pin', () => {

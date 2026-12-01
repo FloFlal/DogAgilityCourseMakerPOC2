@@ -1,4 +1,5 @@
 import React from 'react';
+import { mockDragState } from './dragStage';
 
 // Common react-konva mock for jsdom tests:
 // each Konva primitive is replaced by a div carrying its useful props.
@@ -55,6 +56,7 @@ function wrapDragMoveHandler(handler: unknown): ((event: Event) => void) | undef
     return (nativeEvent: Event): void => {
         (handler as (e: unknown) => void)({
             target: {
+                getStage: (): typeof mockDragState.stage => mockDragState.stage,
                 x: (): number => 7,
                 y: (): number => 14,
             },
