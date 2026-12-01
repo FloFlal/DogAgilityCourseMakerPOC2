@@ -3,6 +3,7 @@ import {
     buildTrajectorySegments,
     controlOffsetFromWorld,
     findNearestAttachment,
+    getBezierMidpoint,
     getControlWorldPosition,
     getDefaultControlOffset,
     getOutputControlWorldPosition,
@@ -190,6 +191,19 @@ describe('outgoing trajectory control point', () => {
         const waypoint = makeWaypoint({ node: 'entry', ctrlRelX: 10, ctrlRelY: 20 });
 
         expect(getOutputControlWorldPosition(waypoint, makeObstacle())).toEqual({ x: 511, y: 420 });
+    });
+});
+
+describe('getBezierMidpoint', () => {
+    it('returns the curve point at t = 0.5', () => {
+        // (501 + 3 * 541 + 3 * 659 + 699) / 8 = 600.
+        expect(getBezierMidpoint([501, 400, 541, 400, 659, 400, 699, 400])).toEqual({ x: 600, y: 400 });
+    });
+
+    it('follows the control points away from the chord', () => {
+        // Straight chord from (0, 0) to (100, 0), controls pulled to y = 100:
+        // midpoint x = 50, y = (0 + 300 + 300 + 0) / 8 = 75.
+        expect(getBezierMidpoint([0, 0, 0, 100, 100, 100, 100, 0])).toEqual({ x: 50, y: 75 });
     });
 });
 

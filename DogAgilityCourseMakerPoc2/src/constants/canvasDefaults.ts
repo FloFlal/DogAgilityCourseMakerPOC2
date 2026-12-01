@@ -79,6 +79,16 @@ export const TRAJECTORY_COLOR = '#0a0a0a';
 export const TRAJECTORY_STROKE_WIDTH = 1;
 /** Default length of a Bezier control point, from its node, in px (1 m). */
 export const TRAJECTORY_CONTROL_LENGTH_PX = METERS_TO_PX;
+/** Background color of the segment length labels (white square, US-049). */
+export const SEGMENT_LABEL_BG_COLOR = '#FFFFFF';
+/** Font size of the segment length labels, in px (US-049). */
+export const SEGMENT_LABEL_FONT_SIZE = 12;
+/** Height of the segment length labels, in px (US-049). */
+export const SEGMENT_LABEL_HEIGHT_PX = 16;
+/** Horizontal padding of the segment length labels, in px (US-049). */
+export const SEGMENT_LABEL_PADDING_PX = 4;
+/** Approximate width of one character of a segment length label, in px (US-049). */
+export const SEGMENT_LABEL_CHAR_WIDTH_PX = 7;
 
 /** Minimum size (px) allowed by the Transformer. */
 export const MIN_OBSTACLE_SIZE = 10;

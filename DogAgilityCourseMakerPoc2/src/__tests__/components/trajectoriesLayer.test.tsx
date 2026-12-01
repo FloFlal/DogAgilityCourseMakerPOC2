@@ -95,6 +95,31 @@ describe('TrajectoriesLayer (US-043)', () => {
         expect(curves).toHaveLength(1);
     });
 
+    it('renders a white length label at the middle of each trajectory (US-049)', () => {
+        useDrawingStore.setState({
+            obstacles: [makeObstacle(UUID_A, 500), makeObstacle('obstacle-b', 692)],
+            waypoints: [
+                makeWaypoint('w1', { node: 'entry', relX: -1 }),
+                makeWaypoint('w2', { obstacleId: 'obstacle-b', node: 'entry', relX: -1 }),
+            ],
+        });
+
+        const { container } = renderLayer();
+
+        // Segment from A exit (501, 400) to B entry (691, 400): 190 px = 4.75 m,
+        // displayed with one decimal in the trajectory color on a white square.
+        const labels = Array.from(container.querySelectorAll('[data-testid="konva-text"]'))
+            .filter((text) => text.getAttribute('data-text') === '4,8 m');
+
+        expect(labels).toHaveLength(1);
+        expect(labels[0].getAttribute('data-fill')).toBe('#0a0a0a');
+
+        const squares = Array.from(container.querySelectorAll('[data-testid="konva-rect"]'))
+            .filter((rect) => rect.getAttribute('data-fill') === '#FFFFFF');
+
+        expect(squares).toHaveLength(1);
+    });
+
     it('shows the anchor nodes and the control handles with the trajectory tool', () => {
         useDrawingStore.setState({
             waypoints: [makeWaypoint('w1', { node: 'entry', relX: -50, ctrlRelX: 10, ctrlRelY: 20 })],

@@ -268,3 +268,19 @@ export function buildTrajectorySegments(waypoints: Waypoint[], obstacles: Obstac
 
     return segments;
 }
+
+/**
+ * Middle of a cubic Bezier segment, in world canvas px (US-049): the
+ * curve point at t = 0.5, i.e. (P0 + 3 P1 + 3 P2 + P3) / 8. Used to place
+ * the segment length label on the curve itself.
+ * @param points - the 8 Bezier coordinates [p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y]
+ * @returns the curve midpoint, in world px
+ */
+export function getBezierMidpoint(points: number[]): { x: number; y: number } {
+    const [p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y] = points;
+
+    return {
+        x: (p0x + 3 * p1x + 3 * p2x + p3x) / 8,
+        y: (p0y + 3 * p1y + 3 * p2y + p3y) / 8,
+    };
+}

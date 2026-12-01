@@ -26,6 +26,34 @@ import type { Waypoint } from '../types/trajectoryTypes';
 const BEZIER_SAMPLES = 24;
 
 /**
+ * Estimated length of one trajectory segment, in meters (US-049): the
+ * rendered Bezier geometry converted from canvas px to meters.
+ * @param points - the Konva bezier points [p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y]
+ * @returns the approximated segment length, in meters (unrounded)
+ */
+export function estimateSegmentLengthMeters(points: number[]): number {
+    return estimateBezierLength(points) / METERS_TO_PX;
+}
+
+/**
+ * Formats a segment length for the on-canvas label (US-049): exactly one
+ * digit after the decimal separator (always shown, even when 0), followed
+ * by the unit. The decimal separator follows the UI language (fr: comma,
+ * en: dot).
+ * @param lengthMeters - the segment length, in meters (unrounded)
+ * @param language - the active UI language (BCP 47 tag)
+ * @returns the formatted label, e.g. "4,8 m" (fr) or "4.8 m" (en)
+ */
+export function formatSegmentLengthMeters(lengthMeters: number, language: string): string {
+    const formatted = new Intl.NumberFormat(language, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    }).format(lengthMeters);
+
+    return `${formatted} m`;
+}
+
+/**
  * Approximates the length of a cubic Bezier segment by polyline sampling
  * of its rendered geometry.
  * @param points - the Konva bezier points [p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y]
