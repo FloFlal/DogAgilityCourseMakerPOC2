@@ -95,10 +95,12 @@ export const Tunnel: React.FC<TunnelProps> = ({
     };
 
     const pointerTargetCm = (e: KonvaDragEvent): TunnelPoint | null => {
-        // Real Konva: live pointer in absolute stage coords. The stage and
-        // the obstacles layer sit untransformed at the origin and the tunnel
-        // group never rotates, so local px = absolute px - group position.
-        const pointer = e.target.getStage?.()?.getPointerPosition();
+        // Real Konva: live pointer in world coords. getRelativePointerPosition
+        // subtracts the stage pan offset (US-035), so the grabbed anchor stays
+        // exactly under the finger or cursor at any pan position (US-050).
+        // The obstacles layer sits untransformed at the origin and the tunnel
+        // group never rotates, so local px = world px - group position.
+        const pointer = e.target.getStage?.()?.getRelativePointerPosition();
 
         if (!pointer) return null;
 
