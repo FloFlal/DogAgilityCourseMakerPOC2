@@ -106,6 +106,26 @@ export const waypointSchema = z.object({
   outCtrlRelY: z.number().finite('import.errors.waypointOffset').optional(),
 });
 
+/**
+ * Zod schema of a background image (US-052): uuid identifier, non-empty
+ * source (data URL or http(s) URL) and display name, finite position,
+ * strictly positive display size, rotation clamped to +/-180 deg, opacity
+ * clamped to [0, 1] and boolean visibility. Every validator carries an
+ * i18n error code as its message.
+ */
+export const backgroundImageSchema = z.object({
+  id: z.string().uuid('import.errors.backgroundId'),
+  src: z.string().min(1, 'import.errors.backgroundSrc'),
+  name: z.string().min(1, 'import.errors.backgroundName'),
+  x: z.number().finite('import.errors.backgroundOffset'),
+  y: z.number().finite('import.errors.backgroundOffset'),
+  width: z.number().positive('import.errors.backgroundSize'),
+  height: z.number().positive('import.errors.backgroundSize'),
+  rotation: z.number().min(-180).max(180, 'import.errors.rotationRange'),
+  opacity: z.number().min(0).max(1, 'import.errors.backgroundOpacity'),
+  visible: z.boolean('import.errors.backgroundVisible'),
+});
+
 /** Zod schema of a full course obstacle array (legacy .dacm.json format). */
 export const courseSchema = z.array(obstacleSchema);
 
@@ -117,18 +137,24 @@ export const courseSchema = z.array(obstacleSchema);
 export const courseFileSchema = z.object({
   obstacles: courseSchema,
   waypoints: z.array(waypointSchema).optional(),
+  // Optional backward-compatible field (US-052): the imported background
+  // images. Legacy files without it keep loading.
+  backgroundImages: z.array(backgroundImageSchema).optional(),
 });
 
 /** Type of a validated obstacle (inferred from the Zod schema). */
 export type ValidObstacle = z.infer<typeof obstacleSchema>;
 /** Type of a validated waypoint (inferred from the Zod schema). */
 export type ValidWaypoint = z.infer<typeof waypointSchema>;
+/** Type of a validated background image (inferred from the Zod schema). */
+export type ValidBackgroundImage = z.infer<typeof backgroundImageSchema>;
 /** Type of a validated course: list of validated obstacles. */
 export type ValidCourse = z.infer<typeof courseSchema>;
-/** Type of a validated course file: obstacles + waypoints (US-043). */
+/** Type of a validated course file: obstacles + waypoints + images. */
 export interface ValidCourseFile {
   obstacles: ValidObstacle[];
   waypoints: ValidWaypoint[];
+  backgroundImages: ValidBackgroundImage[];
 }
 
 // Maps a Zod error to the structured issues (i18n code + dotted path) the
@@ -166,7 +192,7 @@ export function validateCourseData(jsonString: string): { success: boolean; data
       const result = courseSchema.safeParse(parsed);
 
       if (result.success) {
-        return { success: true, data: { obstacles: result.data, waypoints: [] } };
+        return { success: true, data: { obstacles: result.data, waypoints: [], backgroundImages: [] } };
       }
 
       return { success: false, error: toImportError(result.error) };
@@ -185,7 +211,11 @@ export function validateCourseData(jsonString: string): { success: boolean; data
     if (result.success) {
       return {
         success: true,
-        data: { obstacles: result.data.obstacles, waypoints: result.data.waypoints ?? [] }
+        data: {
+          obstacles: result.data.obstacles,
+          waypoints: result.data.waypoints ?? [],
+          backgroundImages: result.data.backgroundImages ?? [],
+        }
       };
     } else {
       return {

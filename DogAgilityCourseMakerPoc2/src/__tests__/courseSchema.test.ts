@@ -39,6 +39,42 @@ describe('Course Schema Validation', () => {
             expect(result.error).toBeUndefined();
         });
 
+        it('should validate a course object carrying background images (US-052)', () => {
+            const validJson = JSON.stringify({
+                obstacles: [
+                    {
+                        id: '550e8400-e29b-41d4-a716-446655440000',
+                        type: 'jump',
+                        x: 100,
+                        y: 200,
+                        width: 25,
+                        height: 25,
+                        fill: '#3b82f6',
+                        rotation: 0,
+                    },
+                ],
+                backgroundImages: [
+                    {
+                        id: '33333333-3333-4333-8333-333333333333',
+                        src: 'data:image/png;base64,AAAA',
+                        name: 'ground.png',
+                        x: 10,
+                        y: 20,
+                        width: 300,
+                        height: 200,
+                        rotation: 0,
+                        opacity: 0.5,
+                        visible: true,
+                    },
+                ],
+            });
+
+            const result = validateCourseData(validJson);
+            expect(result.success).toBe(true);
+            expect(result.data?.backgroundImages).toHaveLength(1);
+            expect(result.data?.backgroundImages[0]?.name).toBe('ground.png');
+        });
+
         it('should reject invalid JSON syntax', () => {
             const invalidJson = '{ invalid json }';
             const result = validateCourseData(invalidJson);

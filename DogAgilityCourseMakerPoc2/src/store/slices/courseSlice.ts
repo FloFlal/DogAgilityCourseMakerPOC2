@@ -34,7 +34,9 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
     importError: null,
 
     exportToJson: (): string => {
-        return exportCourse(get().obstacles, get().waypoints);
+        // US-052: the background images travel with the course (data URLs
+        // for file imports, source URLs for URL imports).
+        return exportCourse(get().obstacles, get().waypoints, get().backgroundImages);
     },
 
     importFromJson: (jsonString: string): { success: boolean; error?: ImportError } => {
@@ -55,6 +57,10 @@ export const createCourseSlice: StateCreator<DrawingState, [], [], CourseSlice> 
                 obstacles,
                 // US-043: the numbered waypoints replace the previous ones.
                 waypoints: result.data?.waypoints ?? [],
+                // US-052: the imported background images replace the
+                // previous ones (deselected).
+                backgroundImages: result.data?.backgroundImages ?? [],
+                selectedBackgroundImageId: null,
                 selectedId: null,
                 selectedWaypointId: null,
                 importError: null
