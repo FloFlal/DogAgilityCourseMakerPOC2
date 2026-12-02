@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exportCourse, importCourse } from '../../services/courseService';
 import type { Obstacle } from '../../types/obstacleTypes';
 import type { Waypoint } from '../../types/trajectoryTypes';
+import type { BackgroundImage } from '../../types/backgroundImageTypes';
 
 const UUID = '11111111-1111-4111-8111-111111111111';
 const OBSTACLE_UUID = '22222222-2222-4222-8222-222222222222';
@@ -25,40 +26,100 @@ const makeWaypoint = (id: string, obstacleId: string): Waypoint => ({
     relY: -30,
 });
 
+const makeBackgroundImage = (id: string): BackgroundImage => ({
+    id,
+    src: `data:image/png;base64,${id}`,
+    name: `${id}.png`,
+    x: 260,
+    y: 160,
+    width: 300,
+    height: 200,
+    rotation: 0,
+    opacity: 0.5,
+    visible: true,
+});
+
+const IMAGE_UUID = '33333333-3333-4333-8333-333333333333';
+
 describe('courseService', () => {
     describe('exportCourse', () => {
-        it('sérialise le parcours en JSON indenté (obstacles + numéros, US-043)', () => {
-            const json = exportCourse([makeObstacle(UUID)], [makeWaypoint(OBSTACLE_UUID, UUID)]);
+        it('sérialise le parcours en JSON indenté (obstacles + numéros + images, US-043/US-052)', () => {
+            const json = exportCourse(
+                [makeObstacle(UUID)],
+                [makeWaypoint(OBSTACLE_UUID, UUID)],
+                [makeBackgroundImage(IMAGE_UUID)],
+            );
 
             expect(JSON.parse(json)).toEqual({
                 obstacles: [makeObstacle(UUID)],
                 waypoints: [makeWaypoint(OBSTACLE_UUID, UUID)],
+                backgroundImages: [makeBackgroundImage(IMAGE_UUID)],
             });
             expect(json).toContain('\n');
         });
 
         it('sérialise un parcours vide', () => {
-            expect(JSON.parse(exportCourse([], []))).toEqual({ obstacles: [], waypoints: [] });
+            expect(JSON.parse(exportCourse([], []))).toEqual({ obstacles: [], waypoints: [], backgroundImages: [] });
         });
     });
 
     describe('importCourse', () => {
-        it('importe un parcours valide (format objet avec numéros)', () => {
-            const json = exportCourse([makeObstacle(UUID)], [makeWaypoint(OBSTACLE_UUID, UUID)]);
+        it('importe un parcours valide (format objet avec numéros et images)', () => {
+            const json = exportCourse(
+                [makeObstacle(UUID)],
+                [makeWaypoint(OBSTACLE_UUID, UUID)],
+                [makeBackgroundImage(IMAGE_UUID)],
+            );
             const result = importCourse(json);
 
             expect(result.success).toBe(true);
             expect(result.data?.obstacles).toEqual([makeObstacle(UUID)]);
             expect(result.data?.waypoints).toEqual([makeWaypoint(OBSTACLE_UUID, UUID)]);
+            expect(result.data?.backgroundImages).toEqual([makeBackgroundImage(IMAGE_UUID)]);
             expect(result.error).toBeUndefined();
         });
 
-        it('accepte le format legacy (tableau simple, sans numéros)', () => {
+        it('accepte le format legacy (tableau simple, sans numéros ni images)', () => {
             const result = importCourse(JSON.stringify([makeObstacle(UUID)]));
 
             expect(result.success).toBe(true);
             expect(result.data?.obstacles).toEqual([makeObstacle(UUID)]);
             expect(result.data?.waypoints).toEqual([]);
+            expect(result.data?.backgroundImages).toEqual([]);
+        });
+
+        it('accepte un fichier objet sans images de fond (compatibilité US-043)', () => {
+            const json = JSON.stringify({
+                obstacles: [makeObstacle(UUID)],
+                waypoints: [makeWaypoint(OBSTACLE_UUID, UUID)],
+            });
+            const result = importCourse(json);
+
+            expect(result.success).toBe(true);
+            expect(result.data?.backgroundImages).toEqual([]);
+        });
+
+        it('rejette une image de fond invalide (code i18n dédié)', () => {
+            const badImage = { ...makeBackgroundImage(IMAGE_UUID), id: 'not-a-uuid' };
+            const result = importCourse(exportCourse([makeObstacle(UUID)], [], [badImage]));
+
+            expect(result.success).toBe(false);
+            expect(result.error?.code).toBe('import.errors.validationFailed');
+            expect(result.error?.issues?.[0]).toEqual({
+                path: 'backgroundImages.0.id',
+                code: 'import.errors.backgroundId',
+            });
+        });
+
+        it('rejette une opacité d\u2019image de fond hors bornes (code i18n dédié)', () => {
+            const badImage = { ...makeBackgroundImage(IMAGE_UUID), opacity: 1.5 };
+            const result = importCourse(exportCourse([makeObstacle(UUID)], [], [badImage]));
+
+            expect(result.success).toBe(false);
+            expect(result.error?.issues?.[0]).toEqual({
+                path: 'backgroundImages.0.opacity',
+                code: 'import.errors.backgroundOpacity',
+            });
         });
 
         it('supprime les numéros rattachés à un obstacle absent du fichier', () => {

@@ -66,8 +66,10 @@ export const createToolSlice: StateCreator<DrawingState, [], [], ToolSlice> = (s
                 // Arming the tool deselects the current obstacle: tool and
                 // selection are mutually exclusive.
                 selectedId: type !== null ? null : state.selectedId,
-                // Arming any tool also deselects a selected number (US-043).
+                // Arming any tool also deselects a selected number (US-043)
+                // and a selected background image (US-052).
                 selectedWaypointId: type !== null ? null : state.selectedWaypointId,
+                selectedBackgroundImageId: type !== null ? null : state.selectedBackgroundImageId,
             }));
         },
     };

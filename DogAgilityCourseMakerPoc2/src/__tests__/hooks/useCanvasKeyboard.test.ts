@@ -131,4 +131,42 @@ describe('useCanvasKeyboard', () => {
 
         input.remove();
     });
+
+    it('Escape deselects the selected background image (US-052)', () => {
+        useDrawingStore.setState({ selectedId: null, selectedBackgroundImageId: 'img-1' });
+
+        renderHook(() => useCanvasKeyboard());
+
+        act(() => pressKey({ key: 'Escape' }));
+
+        expect(useDrawingStore.getState().selectedBackgroundImageId).toBeNull();
+    });
+
+    it('Delete removes the selected background image (US-052)', () => {
+        useDrawingStore.setState({
+            selectedId: null,
+            selectedBackgroundImageId: 'img-1',
+            backgroundImages: [{
+                id: 'img-1',
+                src: 'data:image/png;base64,AAAA',
+                name: 'course.png',
+                x: 100,
+                y: 100,
+                width: 300,
+                height: 200,
+                rotation: 0,
+                opacity: 0.5,
+                visible: true,
+            }],
+        });
+
+        renderHook(() => useCanvasKeyboard());
+
+        act(() => pressKey({ key: 'Delete' }));
+
+        const state = useDrawingStore.getState();
+
+        expect(state.backgroundImages).toHaveLength(0);
+        expect(state.selectedBackgroundImageId).toBeNull();
+    });
 });

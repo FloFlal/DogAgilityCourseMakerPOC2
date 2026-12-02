@@ -27,11 +27,17 @@ test.describe('Course import and export (.dacm.json)', () => {
 
     const course = JSON.parse(
       await fs.readFile(await download.path(), 'utf-8'),
-    ) as { obstacles: Array<Record<string, unknown>>; waypoints: unknown[] };
+    ) as {
+      obstacles: Array<Record<string, unknown>>;
+      waypoints: unknown[];
+      backgroundImages: unknown[];
+    };
 
     // US-043: the file carries the obstacles and the (empty) waypoints.
+    // US-052: it also carries the (empty) background images.
     expect(course.obstacles).toHaveLength(1);
     expect(course.waypoints).toEqual([]);
+    expect(course.backgroundImages).toEqual([]);
     // FCI jump dimensions (OBSTACLE_SIZES.jump: hurdleDepth 40 px wide,
     // barWidth + 2 x hurdleWidth = 230 px tall).
     expect(course.obstacles[0]).toMatchObject({

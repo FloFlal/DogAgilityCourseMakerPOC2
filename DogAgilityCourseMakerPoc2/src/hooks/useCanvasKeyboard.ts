@@ -28,9 +28,11 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
 /**
  * Canvas keyboard navigation:
  * - Escape: deselects the selected obstacle, then the selected number
- *   (US-043), otherwise deselects the active placement tool
- * - Delete / Backspace: deletes the selected obstacle, or the selected
+ *   (US-043), then the selected background image (US-052), otherwise
+ *   deselects the active placement tool
+ * - Delete / Backspace: deletes the selected obstacle, the selected
  *   number (US-043, the remaining numbers are renumbered implicitly)
+ *   or the selected background image (US-052)
  * - Arrows: fine move of the selected obstacle (one pixel)
  *   (Shift + arrow: fast move of one grid cell), clamped to
  *   coords positives
@@ -47,13 +49,15 @@ export function useCanvasKeyboard(): void {
             const { selectedId } = store;
 
             // Escape deselects the active item: the selected obstacle, the
-            // selected number (US-043), otherwise the placement tool
-            // (mutual exclusion).
+            // selected number (US-043), the selected background image
+            // (US-052), otherwise the placement tool (mutual exclusion).
             if (e.key === 'Escape') {
                 if (selectedId !== null) {
                     store.setSelectedId(null);
                 } else if (store.selectedWaypointId !== null) {
                     store.setSelectedWaypointId(null);
+                } else if (store.selectedBackgroundImageId !== null) {
+                    store.setSelectedBackgroundImageId(null);
                 } else if (store.currentShapeType !== null) {
                     store.setCurrentShapeType(null);
                 }
@@ -72,7 +76,19 @@ export function useCanvasKeyboard(): void {
                 return;
             }
 
-            if (selectedId === null) return;
+            if (selectedId === null) {
+                // US-052: a selected background image is deletable too (the
+                // selections are mutually exclusive anyway).
+                if (
+                    store.selectedBackgroundImageId !== null &&
+                    (e.key === 'Delete' || e.key === 'Backspace')
+                ) {
+                    e.preventDefault();
+                    store.deleteBackgroundImage(store.selectedBackgroundImageId);
+                }
+
+                return;
+            }
 
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 e.preventDefault();

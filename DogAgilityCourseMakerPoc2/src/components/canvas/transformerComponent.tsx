@@ -3,6 +3,9 @@ import { Layer, Transformer } from 'react-konva';
 import Konva from 'konva';
 import type { Box } from 'konva/lib/shapes/Transformer';
 import { MIN_OBSTACLE_SIZE } from '../../constants/canvasDefaults';
+
+/** Resize handles of a background image: the four corners (US-052). */
+const IMAGE_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 import { useDrawingStore } from '../../store/useDrawingStore';
 import type { TransformerComponentProps } from '../../types/canvasTypes';
 import type { ObstacleType } from '../../types/obstacleTypes';
@@ -37,6 +40,10 @@ const TUNNEL_TYPES: ReadonlySet<ObstacleType> = new Set<ObstacleType>([
 export const TransformerComponent: React.FC<TransformerComponentProps> = ({ selectedId }) => {
     const transformerRef = useRef<Konva.Transformer>(null);
     const shapes = useDrawingStore((state) => state.obstacles);
+    // Background images (US-052): the selected image takes precedence over
+    // the obstacle selection (the two are mutually exclusive anyway).
+    const selectedBackgroundImageId = useDrawingStore((state) => state.selectedBackgroundImageId);
+    const backgroundImages = useDrawingStore((state) => state.backgroundImages);
 
     // Vertical obstacles get their rotate handle on the side of the box;
     // tunnels get no transformer at all (anchor-based manipulation only).
@@ -53,8 +60,13 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
 
         if (!stage) return;
 
-        if (selectedId && !skipTransformer) {
-            const selectedNode = stage.findOne('#' + selectedId);
+        // A selected background image is transformed with its four corner
+        // handles; an obstacle keeps the historical behavior (rotation
+        // only, no resize handles).
+        const targetId = selectedBackgroundImageId ?? selectedId;
+
+        if (targetId && !skipTransformer) {
+            const selectedNode = stage.findOne('#' + targetId);
 
             if (selectedNode) {
                 transformer.nodes([selectedNode]);
@@ -66,7 +78,7 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
 
         transformer.nodes([]);
         transformer.getLayer()?.batchDraw();
-    }, [selectedId, shapes, skipTransformer]);
+    }, [selectedId, shapes, skipTransformer, selectedBackgroundImageId, backgroundImages]);
 
     return (
         <Layer>
@@ -83,7 +95,7 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
                 rotateAnchorAngle={rotateAnchorAngle}
                 borderStroke='red'
                 anchorCornerRadius={5}
-                enabledAnchors={[]}
+                enabledAnchors={selectedBackgroundImageId !== null ? IMAGE_ANCHORS : []}
             />
         </Layer>
     );

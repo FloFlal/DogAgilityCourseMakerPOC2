@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { useDrawingStore } from '../../store/useDrawingStore';
 import type { Obstacle } from '../../types/obstacleTypes';
+import type { BackgroundImage } from '../../types/backgroundImageTypes';
 
 const makeObstacle = (id: string, x: number): Obstacle => ({
     id,
@@ -15,9 +16,30 @@ const makeObstacle = (id: string, x: number): Obstacle => ({
 
 const VALID_OBSTACLE = makeObstacle('11111111-1111-4111-8111-111111111111', 10);
 
+const makeBackgroundImage = (id: string): BackgroundImage => ({
+    id,
+    src: 'data:image/png;base64,AAAA',
+    name: 'ground.png',
+    x: 10,
+    y: 20,
+    width: 300,
+    height: 200,
+    rotation: 0,
+    opacity: 0.5,
+    visible: true,
+});
+
+const VALID_IMAGE = makeBackgroundImage('33333333-3333-4333-8333-333333333333');
+
 describe('Slice parcours (import/export via le store)', () => {
     beforeEach(() => {
-        useDrawingStore.setState({ obstacles: [], selectedId: null, importError: null });
+        useDrawingStore.setState({
+            obstacles: [],
+            backgroundImages: [],
+            selectedId: null,
+            selectedBackgroundImageId: null,
+            importError: null,
+        });
     });
 
     it('importe les obstacles et réinitialise la sélection', () => {
@@ -31,6 +53,20 @@ describe('Slice parcours (import/export via le store)', () => {
         expect(state.obstacles[0].id).toBe(VALID_OBSTACLE.id);
         expect(state.selectedId).toBeNull();
         expect(state.importError).toBeNull();
+    });
+
+    it('imports background images and clears the background image selection (US-052)', () => {
+        useDrawingStore.setState({ selectedBackgroundImageId: VALID_IMAGE.id });
+
+        const result = useDrawingStore.getState().importFromJson(
+            JSON.stringify({ obstacles: [VALID_OBSTACLE], backgroundImages: [VALID_IMAGE] }),
+        );
+
+        expect(result.success).toBe(true);
+        const state = useDrawingStore.getState();
+        expect(state.backgroundImages).toHaveLength(1);
+        expect(state.backgroundImages[0].id).toBe(VALID_IMAGE.id);
+        expect(state.selectedBackgroundImageId).toBeNull();
     });
 
     it('enregistre une erreur d\'import en cas de JSON invalide', () => {
@@ -51,6 +87,17 @@ describe('Slice parcours (import/export via le store)', () => {
         expect(JSON.parse(json).obstacles).toHaveLength(1);
         expect(JSON.parse(json).obstacles[0].id).toBe(VALID_OBSTACLE.id);
         expect(JSON.parse(json).waypoints).toEqual([]);
+        expect(JSON.parse(json).backgroundImages).toEqual([]);
+    });
+
+    it('exports background images with the course (US-052)', () => {
+        useDrawingStore.setState({ obstacles: [VALID_OBSTACLE], backgroundImages: [VALID_IMAGE] });
+
+        const json = useDrawingStore.getState().exportToJson();
+
+        const course = JSON.parse(json) as { backgroundImages: BackgroundImage[] };
+        expect(course.backgroundImages).toHaveLength(1);
+        expect(course.backgroundImages[0]).toEqual(VALID_IMAGE);
     });
 
     it('partitions the imported course with the tunnels first, relative order kept (US-039)', () => {

@@ -109,6 +109,9 @@ export const createDrawingSlice: StateCreator<DrawingState, [], [], DrawingSlice
             currentShapeType: id !== null ? null : state.currentShapeType,
             // US-043: selecting an obstacle deselects a selected number.
             selectedWaypointId: id !== null ? null : state.selectedWaypointId,
+            // US-052: selecting an obstacle deselects a selected background
+            // image (the selections are mutually exclusive).
+            selectedBackgroundImageId: id !== null ? null : state.selectedBackgroundImageId,
         }));
     },
 });
