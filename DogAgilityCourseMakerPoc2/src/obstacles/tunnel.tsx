@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Circle, Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
-import { createStraightChain, dragChainEnd } from '../services/tunnelChain';
+import { anchorAbsolutePosition, createStraightChain, dragChainEnd } from '../services/tunnelChain';
 import type { KonvaDragEvent, TunnelEnd, TunnelPoint, TunnelProps } from '../types/obstacleTypes';
 
 /** Fill color of a pinned end anchor: the pin state must be unmistakable. */
@@ -117,16 +117,22 @@ export const Tunnel: React.FC<TunnelProps> = ({
 
     // Keeps the visual anchor on the chain tip, even when the pinned rope
     // solve lets the tip land short of the cursor (or when the end is
-    // pinned). The
-    // default dragged position is deliberately ignored: the anchor is always
-    // snapped onto the chain tip.
-    const anchorBoundFunc = (end: TunnelEnd) => (pos: Konva.Vector2d): Konva.Vector2d => {
-        void pos;
-        const current = jointsRef.current;
-        const tip = end === 'start' ? current[0] : current[current.length - 1];
+    // pinned). The default dragged position is deliberately ignored: the
+    // anchor is always snapped onto the chain tip. Konva dragBoundFunc
+    // positions are absolute (container) coordinates: the stage pan offset
+    // must be added on top of the group world position, otherwise the
+    // circle is drawn one pan offset away from the tunnel (US-051). Konva
+    // calls dragBoundFunc with the dragged node as `this`, so the live pan
+    // offset is read from the node itself (no ref needed).
+    const anchorBoundFunc = (end: TunnelEnd) =>
+        function (this: Konva.Node, pos: Konva.Vector2d): Konva.Vector2d {
+            void pos;
+            const current = jointsRef.current;
+            const tip = end === 'start' ? current[0] : current[current.length - 1];
+            const stagePos = this.getStage()?.position() ?? { x: 0, y: 0 };
 
-        return { x: x + tip.x / ratio, y: y + tip.y / ratio };
-    };
+            return anchorAbsolutePosition(stagePos, { x, y }, tip, ratio);
+        };
 
     // Right-click toggles the pin on that end; the circle color reflects it.
     const handleAnchorContextMenu = (end: TunnelEnd) => (): void => {
