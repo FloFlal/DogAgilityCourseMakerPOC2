@@ -22,6 +22,7 @@ import { useCanvasKeyboard } from '../hooks/useCanvasKeyboard';
 import { useObstacleDrag } from '../hooks/useObstacleDrag';
 import { useObstacleTransform } from '../hooks/useObstacleTransform';
 import { GridLayer } from './canvas/gridLayer';
+import { BackgroundImagesLayer } from './canvas/backgroundImagesLayer';
 import { ObstaclesLayer } from './canvas/obstaclesLayer';
 import { TrajectoriesLayer } from './canvas/trajectoriesLayer';
 import { TransformerComponent } from './canvas/transformerComponent';
@@ -206,6 +207,10 @@ export const CanvasArea: React.FC = () => {
                     worldWidth={worldWidth}
                     worldHeight={worldHeight}
                 />
+
+                {/* Imported background images (US-052): above the grid,
+                    below the obstacles, clipped to the field. */}
+                <BackgroundImagesLayer />
 
                 <ObstaclesLayer
                     shapes={obstacles}

@@ -3,6 +3,7 @@ import type { DrawingState } from './storeTypes';
 import type { Obstacle } from '../types/obstacleTypes';
 import type { AnchorNodes } from '../types/anchorTypes';
 import type { TrajectorySegment, Waypoint } from '../types/trajectoryTypes';
+import type { BackgroundImage } from '../types/backgroundImageTypes';
 import type { ImportError } from '../schemas/courseSchema';
 import { getAnchorNodes } from '../services/anchorNodes';
 import { buildTrajectorySegments } from '../services/trajectoryGeometry';
@@ -105,6 +106,15 @@ export const selectWaypoints = (state: DrawingState): Waypoint[] => state.waypoi
 export const selectSelectedWaypointId = (state: DrawingState): string | null => state.selectedWaypointId;
 /** Returns the number of placed waypoints. */
 export const selectWaypointCount = (state: DrawingState): number => state.waypoints.length;
+
+// Derived data: the imported background images (US-052)
+/** Returns the imported background image list (render order = array order). */
+export const selectBackgroundImages = (state: DrawingState): BackgroundImage[] => state.backgroundImages;
+/** Returns the identifier of the selected background image, or null. */
+export const selectSelectedBackgroundImageId = (state: DrawingState): string | null =>
+    state.selectedBackgroundImageId;
+/** Returns the number of imported background images. */
+export const selectBackgroundImageCount = (state: DrawingState): number => state.backgroundImages.length;
 
 /**
  * Memoized selector: the derived Bezier trajectory segments between

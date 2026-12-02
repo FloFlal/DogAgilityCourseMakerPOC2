@@ -5,6 +5,7 @@ import { createToolSlice } from './slices/toolSlice';
 import { createCourseSlice } from './slices/courseSlice';
 import { createFieldSlice } from './slices/fieldSlice';
 import { createTrajectorySlice } from './slices/trajectorySlice';
+import { createBackgroundImageSlice } from './slices/backgroundImageSlice';
 import type { DrawingState } from './storeTypes';
 
 /**
@@ -16,6 +17,7 @@ import type { DrawingState } from './storeTypes';
  * - fieldSlice: field dimensions and grid cell size in meters (US-033)
  * - courseSlice: course import/export via src/services/courseService.ts
  * - trajectorySlice: numbered waypoints (US-043)
+ * - backgroundImageSlice: imported background images (US-052)
  *
  * Mutations are traced in development by the logger middleware
  * (voir src/store/middleware/logger.ts).
@@ -30,5 +32,6 @@ export const useDrawingStore = create<DrawingState>()(
         ...createFieldSlice(...a),
         ...createCourseSlice(...a),
         ...createTrajectorySlice(...a),
+        ...createBackgroundImageSlice(...a),
     })),
 );

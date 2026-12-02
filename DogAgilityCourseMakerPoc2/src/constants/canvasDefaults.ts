@@ -93,6 +93,11 @@ export const SEGMENT_LABEL_CHAR_WIDTH_PX = 7;
 /** Minimum size (px) allowed by the Transformer. */
 export const MIN_OBSTACLE_SIZE = 10;
 
+/** Default opacity of a newly imported background image (US-052). */
+export const BACKGROUND_IMAGE_DEFAULT_OPACITY = 0.5;
+/** Minimum width/height (px) a background image can be resized to (US-052). */
+export const MIN_BACKGROUND_IMAGE_SIZE = 20;
+
 /** Default dimensions of the hurdle (Jump), FCI scale, expressed before the ratio. */
 export const JUMP_DEFAULTS = { barWidth: 130, barThickness: 5, hurdleWidth: 50, hurdleDepth: 40, hurdleThickness: 10 };
 

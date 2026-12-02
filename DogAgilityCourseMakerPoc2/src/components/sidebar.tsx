@@ -11,12 +11,16 @@ import {
     selectImportError,
     selectSelectedId,
     selectWaypointCount,
+    selectBackgroundImages,
 } from '../store/selectors';
-import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X } from 'lucide-react';
+import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X, ImagePlus, Eye, EyeOff } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { LanguageSwitcher } from './languageSwitcher';
 import { EXPORT_FILENAME } from '../constants/canvasDefaults';
 import { AFrameIcon, DogWalkIcon, JumpIcon, LongJumpIcon, OxerIcon, SemiWeavePolsIcon, SeesawIcon, TireIcon, TunnelIcon, WeavePolsIcon } from './obstacleIcons';
 import { CollapsibleSection } from './collapsibleSection';
+import { loadImageSize } from '../services/backgroundImages';
+import type { BackgroundImage } from '../types/backgroundImageTypes';
 import type { ObstacleType, ToolSelection } from '../types/obstacleTypes';
 
 /** Props of {@link FieldNumberInput} (US-037). */
@@ -131,8 +135,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     const importFromJson = useDrawingStore((state) => state.importFromJson);
     const importError = useDrawingStore(selectImportError);
     const clearImportError = useDrawingStore((state) => state.clearImportError);
+    // Background images (US-052): import from file or URL, then per-image
+    // visibility, opacity and deletion.
+    const backgroundImages = useDrawingStore(selectBackgroundImages);
+    const addBackgroundImage = useDrawingStore((state) => state.addBackgroundImage);
+    const deleteBackgroundImage = useDrawingStore((state) => state.deleteBackgroundImage);
+    const toggleBackgroundImageVisibility = useDrawingStore((state) => state.toggleBackgroundImageVisibility);
+    const setBackgroundImageOpacity = useDrawingStore((state) => state.setBackgroundImageOpacity);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const imageInputRef = useRef<HTMLInputElement>(null);
+    const [imageUrl, setImageUrl] = useState('');
 
     // Accordion: only one section open at a time; the tools section is
     // open by default on every load (state intentionally not persisted).
@@ -187,6 +200,47 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     };
 
     const setShapeType = (type: ObstacleType): void => armTool(type);
+
+    /** Imports a source (data URL or http(s) URL) once its natural size is
+     * known; errors surface as a translated toast (US-052). */
+    const importImageFromSrc = (src: string, name: string): void => {
+        loadImageSize(src)
+            .then(({ width, height }) => addBackgroundImage(src, name, width, height))
+            .catch(() => toast.error(t('sidebar.imageUrlLoadError')));
+    };
+
+    /** File input change: every selected image file is read as a data URL
+     * and imported once loaded (US-052). */
+    const handleImageFiles = (e: React.ChangeEvent<HTMLInputElement>): void => {
+        for (const file of Array.from(e.target.files ?? [])) {
+            const reader = new FileReader();
+
+            reader.onload = (event: ProgressEvent<FileReader>): void => {
+                const result = event.target?.result;
+
+                if (typeof result === 'string') importImageFromSrc(result, file.name);
+            };
+            reader.onerror = (): void => {
+                toast.error(t('sidebar.imageFileLoadError'));
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Reset the input so the same file can be imported again.
+        e.target.value = '';
+    };
+
+    /** URL form submit: import the image from the typed URL (US-052). */
+    const handleImageUrlSubmit = (e: React.FormEvent): void => {
+        e.preventDefault();
+
+        const url = imageUrl.trim();
+
+        if (url === '') return;
+
+        importImageFromSrc(url, url);
+        setImageUrl('');
+    };
 
     const toolButtonClass = (type: ToolSelection): string =>
         `flex items-center gap-2 p-3 rounded-lg border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
@@ -474,6 +528,100 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                             />
                             <span className="font-mono text-sm uppercase text-slate-300">{secondaryColor}</span>
                         </div>
+                    </div>
+                </CollapsibleSection>
+
+                {/*background images (US-052)*/}
+                <CollapsibleSection
+                    id="images"
+                    label={t('sidebar.imagesGroup')}
+                    title={t('sidebar.imagesTitle')}
+                    isOpen={openSection === 'images'}
+                    onToggle={() => toggleSection('images')}
+                >
+                    <div role="group" aria-label={t('sidebar.imagesGroup')} className="flex flex-col gap-2">
+                        {/* Import controls: local files (hidden input) or URL. */}
+                        <div className="grid grid-cols-1 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => imageInputRef.current?.click()}
+                                className="flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white p-2.5 rounded-lg text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                            >
+                                <ImagePlus size={16} aria-hidden="true" /> {t('sidebar.importImage')}
+                            </button>
+                            <input
+                                type="file"
+                                ref={imageInputRef}
+                                onChange={handleImageFiles}
+                                accept="image/*"
+                                multiple
+                                aria-label={t('sidebar.importImageAria')}
+                                className="hidden"
+                            />
+                            <form onSubmit={handleImageUrlSubmit} className="flex items-center gap-2">
+                                <input
+                                    type="url"
+                                    value={imageUrl}
+                                    onChange={(e) => setImageUrl(e.target.value)}
+                                    placeholder={t('sidebar.imageUrlPlaceholder')}
+                                    aria-label={t('sidebar.imageUrlLabel')}
+                                    className="flex-1 min-w-0 bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm text-slate-200 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                />
+                                <button
+                                    type="submit"
+                                    className="bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white p-2 rounded-lg text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                >
+                                    {t('sidebar.addImageUrl')}
+                                </button>
+                            </form>
+                        </div>
+                        {/* Per-image controls: visibility, opacity, deletion. */}
+                        <ul className="flex flex-col gap-2">
+                            {backgroundImages.map((image: BackgroundImage) => (
+                                <li
+                                    key={image.id}
+                                    className="flex flex-col gap-1.5 bg-slate-700 p-2 rounded-lg border border-slate-600"
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <span className="flex-1 min-w-0 text-xs text-slate-300 truncate" title={image.name}>
+                                            {image.name}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleBackgroundImageVisibility(image.id)}
+                                            aria-label={t(image.visible ? 'sidebar.hideImageAria' : 'sidebar.showImageAria', { name: image.name })}
+                                            aria-pressed={image.visible}
+                                            className="p-1 text-slate-300 hover:text-white hover:bg-slate-600 rounded transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                        >
+                                            {image.visible ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => deleteBackgroundImage(image.id)}
+                                            aria-label={t('sidebar.deleteImageAria', { name: image.name })}
+                                            className="p-1 text-red-300 hover:text-white hover:bg-red-600 rounded transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                        >
+                                            <Trash2 size={16} aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-xs text-slate-400">{t('sidebar.imageOpacityLabel')}</span>
+                                        <input
+                                            type="range"
+                                            min={0}
+                                            max={100}
+                                            value={Math.round(image.opacity * 100)}
+                                            onChange={(e) => setBackgroundImageOpacity(image.id, Number(e.target.value) / 100)}
+                                            aria-label={t('sidebar.imageOpacityAria', { name: image.name })}
+                                            className="flex-1 accent-sky-400"
+                                        />
+                                        <span className="text-xs text-slate-400 tabular-nums w-8 text-right">
+                                            {Math.round(image.opacity * 100)}%
+                                        </span>
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </CollapsibleSection>
 

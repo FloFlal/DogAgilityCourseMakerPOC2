@@ -30,6 +30,8 @@ function renderNode(testId: string, props: AnyProps): React.ReactElement {
     // Konva has no DOM dragmove event: the mock exposes the wrapped
     // onDragMove through React's onDrag so tests can fire `fireEvent.drag`.
     const dragMove = wrapDragMoveHandler(props.onDragMove);
+    // Same trick for the drag-end persistence (onDragEnd → dragend).
+    const dragEnd = wrapDragMoveHandler(props.onDragEnd);
 
     return React.createElement('div', {
         'data-testid': testId,
@@ -41,9 +43,13 @@ function renderNode(testId: string, props: AnyProps): React.ReactElement {
         'data-height': props.height as number | undefined,
         'data-fill': props.fill as string | undefined,
         'data-text': props.text as string | undefined,
+        'data-opacity': props.opacity === undefined ? undefined : String(props.opacity),
+        'data-visible': props.visible === undefined ? undefined : String(props.visible),
+        'data-listening': props.listening === undefined ? undefined : String(props.listening),
         ...(click ? { onClick: click } : {}),
         ...(contextMenu ? { onContextMenu: contextMenu } : {}),
         ...(dragMove ? { onDrag: dragMove } : {}),
+        ...(dragEnd ? { onDragEnd: dragEnd } : {}),
         children: props.children,
     });
 }
@@ -75,7 +81,11 @@ export function Stage(props: AnyProps): React.ReactElement {
 }
 
 export function Layer(props: AnyProps): React.ReactElement {
-    return React.createElement('div', { 'data-testid': 'konva-layer', children: props.children });
+    return React.createElement('div', { 'data-testid': 'konva-layer', 'data-listening': props.listening === undefined ? undefined : String(props.listening), children: props.children });
+}
+
+export function Image(props: AnyProps): React.ReactElement {
+    return renderNode('konva-image', props);
 }
 
 export function Line(props: AnyProps): React.ReactElement {
