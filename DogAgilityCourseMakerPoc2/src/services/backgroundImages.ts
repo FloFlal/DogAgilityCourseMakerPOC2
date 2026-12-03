@@ -25,7 +25,7 @@ export function fitBackgroundImageSize(
 /**
  * Builds a background image record centered on the field (US-052): the
  * display size is fitted with `fitBackgroundImageSize`, opacity defaults
- * to 0.5 and the image starts visible.
+ * to 0.5 and the image starts visible and unlocked.
  */
 export function createBackgroundImage(
     id: string,
@@ -49,6 +49,7 @@ export function createBackgroundImage(
         rotation: 0,
         opacity: BACKGROUND_IMAGE_DEFAULT_OPACITY,
         visible: true,
+        locked: false,
     };
 }
 

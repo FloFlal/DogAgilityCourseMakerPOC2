@@ -157,6 +157,7 @@ describe('useCanvasKeyboard', () => {
                 rotation: 0,
                 opacity: 0.5,
                 visible: true,
+                locked: false,
             }],
         });
 

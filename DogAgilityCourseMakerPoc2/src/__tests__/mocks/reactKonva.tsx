@@ -46,6 +46,7 @@ function renderNode(testId: string, props: AnyProps): React.ReactElement {
         'data-opacity': props.opacity === undefined ? undefined : String(props.opacity),
         'data-visible': props.visible === undefined ? undefined : String(props.visible),
         'data-listening': props.listening === undefined ? undefined : String(props.listening),
+        'data-draggable': props.draggable === undefined ? undefined : String(props.draggable),
         ...(click ? { onClick: click } : {}),
         ...(contextMenu ? { onContextMenu: contextMenu } : {}),
         ...(dragMove ? { onDrag: dragMove } : {}),

@@ -13,7 +13,7 @@ import {
     selectWaypointCount,
     selectBackgroundImages,
 } from '../store/selectors';
-import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X, ImagePlus, Eye, EyeOff } from 'lucide-react';
+import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X, ImagePlus, Eye, EyeOff, Lock, LockOpen } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { LanguageSwitcher } from './languageSwitcher';
 import { EXPORT_FILENAME } from '../constants/canvasDefaults';
@@ -141,6 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
     const addBackgroundImage = useDrawingStore((state) => state.addBackgroundImage);
     const deleteBackgroundImage = useDrawingStore((state) => state.deleteBackgroundImage);
     const toggleBackgroundImageVisibility = useDrawingStore((state) => state.toggleBackgroundImageVisibility);
+    const toggleBackgroundImageLock = useDrawingStore((state) => state.toggleBackgroundImageLock);
     const setBackgroundImageOpacity = useDrawingStore((state) => state.setBackgroundImageOpacity);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -594,6 +595,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                                             className="p-1 text-slate-300 hover:text-white hover:bg-slate-600 rounded transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
                                         >
                                             {image.visible ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleBackgroundImageLock(image.id)}
+                                            aria-label={t(image.locked ? 'sidebar.unlockImageAria' : 'sidebar.lockImageAria', { name: image.name })}
+                                            aria-pressed={image.locked}
+                                            className="p-1 text-slate-300 hover:text-white hover:bg-slate-600 rounded transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                        >
+                                            {image.locked ? <Lock size={16} aria-hidden="true" /> : <LockOpen size={16} aria-hidden="true" />}
                                         </button>
                                         <button
                                             type="button"

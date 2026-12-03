@@ -23,4 +23,6 @@ export interface BackgroundImage {
     opacity: number;
     /** Show/hide toggle (sidebar control). */
     visible: boolean;
+    /** Locked images are not selectable/movable/resizable on the grid (US-053). */
+    locked: boolean;
 }

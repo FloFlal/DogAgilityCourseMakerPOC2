@@ -31,6 +31,8 @@ const makeImage = (id: string, overrides: Partial<BackgroundImage> = {}): Backgr
     opacity: 0.5,
     visible: true,
     ...overrides,
+    // Keep `locked` always defined even when an override sets it.
+    locked: overrides.locked ?? false,
 });
 
 describe('backgroundImageSlice (US-052)', () => {
@@ -160,5 +162,48 @@ describe('backgroundImageSlice (US-052)', () => {
 
         expect(state.selectedBackgroundImageId).toBeNull();
         expect(state.selectedId).toBe('obs-1');
+    });
+
+    it('locks an image and clears its selection so the transformer detaches (US-053)', () => {
+        useDrawingStore.setState({
+            backgroundImages: [makeImage('img-1')],
+            selectedBackgroundImageId: 'img-1',
+        });
+
+        useDrawingStore.getState().toggleBackgroundImageLock('img-1');
+
+        const state = useDrawingStore.getState();
+
+        expect(state.backgroundImages[0].locked).toBe(true);
+        expect(state.selectedBackgroundImageId).toBeNull();
+    });
+
+    it('unlocks a locked image without touching the current selection (US-053)', () => {
+        useDrawingStore.setState({
+            backgroundImages: [makeImage('img-1', { locked: true })],
+            selectedBackgroundImageId: null,
+        });
+
+        useDrawingStore.getState().toggleBackgroundImageLock('img-1');
+
+        const state = useDrawingStore.getState();
+
+        expect(state.backgroundImages[0].locked).toBe(false);
+        expect(state.selectedBackgroundImageId).toBeNull();
+    });
+
+    it('locking an image leaves another image selection untouched (US-053)', () => {
+        useDrawingStore.setState({
+            backgroundImages: [makeImage('img-1'), makeImage('img-2')],
+            selectedBackgroundImageId: 'img-2',
+        });
+
+        useDrawingStore.getState().toggleBackgroundImageLock('img-1');
+
+        const state = useDrawingStore.getState();
+
+        expect(state.backgroundImages[0].locked).toBe(true);
+        expect(state.backgroundImages[1].locked).toBe(false);
+        expect(state.selectedBackgroundImageId).toBe('img-2');
     });
 });
