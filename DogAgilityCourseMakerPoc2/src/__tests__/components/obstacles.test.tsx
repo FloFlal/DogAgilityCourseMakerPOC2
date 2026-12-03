@@ -80,7 +80,7 @@ const cases: ObstacleCase[] = [
     },
     {
         name: 'Wall',
-        renderWith: (props) => <Wall {...props} width={120} depth={20} openingWidth={40} />,
+        renderWith: (props) => <Wall {...props} width={120} depth={20} pillarSize={30} />,
         primitives: ['konva-rect'],
     },
     {

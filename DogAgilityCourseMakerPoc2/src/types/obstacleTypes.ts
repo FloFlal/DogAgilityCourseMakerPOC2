@@ -131,14 +131,14 @@ export interface TireProps extends BaseObstacleProps {
   frameSize: number;
 }
 
-/** Props specific to the wall (viaduct): panel span, thickness and opening. */
+/** Props specific to the wall (viaduct): panel span, thickness and pillars. */
 export interface WallProps extends BaseObstacleProps {
   /** Panel span across the jump direction (local y), in cm. */
   width: number;
   /** Panel thickness along the jump direction (local x), in cm. */
   depth: number;
-  /** Tunnel-shaped opening width in the panel (local y), in cm. */
-  openingWidth: number;
+  /** Side length of the two square pillars (local x and y), in cm. */
+  pillarSize: number;
 }
 
 /** Props specific to the A-Frame: ramps and contact zones. */

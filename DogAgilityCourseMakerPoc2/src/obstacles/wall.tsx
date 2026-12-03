@@ -2,14 +2,15 @@ import { Group, Rect } from "react-konva"
 import type { WallProps } from "../types/obstacleTypes"
 
 /**
- * Wall / viaduct: solid panel the dog jumps over.
+ * Wall / viaduct: solid panel flanked by two detached square pillars.
  *
  * Geometry: all lengths are divided by the global canvas `ratio`. The panel
  * spans vertically (local y) over the regulated 120 cm width and is 20 cm
- * thick (local x). A centered tunnel-shaped opening splits the panel in two
- * solid segments so it reads as a viaduct in top view (FCI obstacle
- * guidelines: solid panel with 1 or 2 tunnel-shaped openings). An invisible
- * rectangle engulfs the panel to offer a stable click and drag surface.
+ * thick (local x). Per the FCI obstacle guidelines the pillars are separate
+ * elements (100-120 cm high, width and depth 20-40 cm): in top view each
+ * pillar is a square standing clear of the panel ends. An invisible
+ * rectangle engulfs the whole footprint to offer a stable click and drag
+ * surface.
  */
 export const Wall: React.FC<WallProps> = ({
   id,
@@ -19,7 +20,7 @@ export const Wall: React.FC<WallProps> = ({
   rotation,
   width,
   depth,
-  openingWidth,
+  pillarSize,
   primaryColor,
   secondaryColor,
   onClick,
@@ -31,7 +32,9 @@ export const Wall: React.FC<WallProps> = ({
 }) => {
     const halfSpan = width / 2 / ratio;
     const halfThickness = depth / 2 / ratio;
-    const halfOpening = openingWidth / 2 / ratio;
+    const halfPillar = pillarSize / 2 / ratio;
+    const pillarCenter = halfSpan + halfPillar;
+    const totalSpan = width + 2 * pillarSize;
 
     return (
         <Group
@@ -52,30 +55,41 @@ export const Wall: React.FC<WallProps> = ({
                 strokeEnabled={false}
                 fill="#777"
                 opacity={0}
+                x={-halfPillar}
+                y={-pillarCenter}
+                width={pillarSize / ratio}
+                height={totalSpan / ratio}
+            />
+
+            {/* central panel: the wall itself (20 cm thick) */}
+            <Rect
+                stroke={secondaryColor}
+                strokeWidth={1}
+                fill={primaryColor}
                 x={-halfThickness}
                 y={-halfSpan}
                 width={depth / ratio}
                 height={width / ratio}
             />
 
-            {/* solid panel: two segments around the centered tunnel opening */}
+            {/* two detached square pillars at the panel ends */}
             <Rect
                 stroke={secondaryColor}
                 strokeWidth={1}
-                fill={primaryColor}
-                x={-halfThickness}
-                y={-halfSpan}
-                width={depth / ratio}
-                height={halfSpan - halfOpening}
+                fill={secondaryColor}
+                x={-halfPillar}
+                y={-pillarCenter}
+                width={pillarSize / ratio}
+                height={pillarSize / ratio}
             />
             <Rect
                 stroke={secondaryColor}
                 strokeWidth={1}
-                fill={primaryColor}
-                x={-halfThickness}
-                y={halfOpening}
-                width={depth / ratio}
-                height={halfSpan - halfOpening}
+                fill={secondaryColor}
+                x={-halfPillar}
+                y={pillarCenter - halfPillar}
+                width={pillarSize / ratio}
+                height={pillarSize / ratio}
             />
         </Group>
     )
