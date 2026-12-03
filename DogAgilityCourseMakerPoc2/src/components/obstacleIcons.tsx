@@ -109,3 +109,12 @@ export const TunnelIcon: React.FC<ObstacleIconProps> = (props) => (
         <path d="M4 17 C 4 9, 16 11, 16 3" />
     </svg>
 );
+
+/** Wall / viaduct: central panel flanked by two square pillars. */
+export const WallIcon: React.FC<ObstacleIconProps> = (props) => (
+    <svg viewBox="0 0 20 20" data-testid="obstacle-icon-wall" {...ICON_PATHS} {...props}>
+        <rect x="7" y="1.5" width="6" height="4.5" />
+        <rect x="8.5" y="7" width="3" height="6" />
+        <rect x="7" y="14" width="6" height="4.5" />
+    </svg>
+);

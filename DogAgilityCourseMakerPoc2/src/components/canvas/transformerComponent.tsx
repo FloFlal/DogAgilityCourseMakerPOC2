@@ -19,6 +19,7 @@ import type { ObstacleType } from '../../types/obstacleTypes';
 const VERTICAL_OBSTACLE_TYPES: ReadonlySet<ObstacleType> = new Set<ObstacleType>([
     'weavePols',
     'semiWeavePols',
+    'wall',
 ]);
 
 /**

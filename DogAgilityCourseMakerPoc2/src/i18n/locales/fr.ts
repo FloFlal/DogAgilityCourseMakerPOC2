@@ -16,6 +16,7 @@ export const fr = {
             oxer: 'Oxer',
             longJump: 'Saut en longueur',
             tire: 'Pneu',
+            wall: 'Mur',
             seesaw: 'Bascule',
             dogWalk: 'Passerelle',
             aFrame: 'A-Frame',
@@ -90,6 +91,7 @@ export const fr = {
             tunnel3m: 'Tunnel 3 m',
             longJump: 'Saut en longueur',
             tire: 'Pneu',
+            wall: 'Mur',
         },
         // Information banner at the bottom of the drawing area (US-029)
         statusBar: {

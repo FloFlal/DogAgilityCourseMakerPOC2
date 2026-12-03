@@ -17,7 +17,8 @@ export type ObstacleType =
   | 'tunnel4m'      // Tunnel 4m
   | 'tunnel3m'      // Tunnel 3m
   | 'longJump'      // Long jump
-  | 'tire';         // Tyre
+  | 'tire'          // Tyre
+  | 'wall';         // Wall / viaduct
 
 /**
  * Tool selection of the sidebar (US-043): either an obstacle placement
@@ -128,6 +129,16 @@ export interface TireProps extends BaseObstacleProps {
   innerDiameter: number;
   tireThickness: number;
   frameSize: number;
+}
+
+/** Props specific to the wall (viaduct): panel span, thickness and pillars. */
+export interface WallProps extends BaseObstacleProps {
+  /** Panel span across the jump direction (local y), in cm. */
+  width: number;
+  /** Panel thickness along the jump direction (local x), in cm. */
+  depth: number;
+  /** Side length of the two square pillars (local x and y), in cm. */
+  pillarSize: number;
 }
 
 /** Props specific to the A-Frame: ramps and contact zones. */

@@ -8,6 +8,7 @@ import { AFrame } from '../../obstacles/aFrame';
 import { Oxer } from '../../obstacles/oxer';
 import { LongJump } from '../../obstacles/longJump';
 import { Tire } from '../../obstacles/tire';
+import { Wall } from '../../obstacles/wall';
 import { Tunnel } from '../../obstacles/tunnel';
 import { WeavePols } from '../../obstacles/weavePols';
 import type { BaseObstacleProps } from '../../types/obstacleTypes';
@@ -76,6 +77,11 @@ const cases: ObstacleCase[] = [
         name: 'Tire',
         renderWith: (props) => <Tire {...props} innerDiameter={60} tireThickness={10} frameSize={100} />,
         primitives: ['konva-rect', 'konva-circle', 'konva-line'],
+    },
+    {
+        name: 'Wall',
+        renderWith: (props) => <Wall {...props} width={120} depth={20} pillarSize={30} />,
+        primitives: ['konva-rect'],
     },
     {
         name: 'Seesaw',

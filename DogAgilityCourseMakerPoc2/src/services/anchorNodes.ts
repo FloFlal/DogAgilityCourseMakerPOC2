@@ -10,6 +10,7 @@ import {
     SEMI_WEAVE_POLES_DEFAULTS,
     TIRE_DEFAULTS,
     TUNNEL_LENGTHS_BY_TYPE,
+    WALL_DEFAULTS,
     WEAVE_POLES_DEFAULTS,
     isTunnelType,
 } from '../constants/canvasDefaults';
@@ -103,6 +104,12 @@ export const getLocalTraversalExtents = (obstacle: Obstacle): { entry: TunnelPoi
             return {
                 entry: { x: -TIRE_DEFAULTS.frameSize / 2, y: 0 },
                 exit: { x: TIRE_DEFAULTS.frameSize / 2, y: 0 },
+            };
+        case 'wall':
+            // The panel faces are the physical extremities on the jump axis.
+            return {
+                entry: { x: -WALL_DEFAULTS.depth / 2, y: 0 },
+                exit: { x: WALL_DEFAULTS.depth / 2, y: 0 },
             };
         case 'longJump':
             return {

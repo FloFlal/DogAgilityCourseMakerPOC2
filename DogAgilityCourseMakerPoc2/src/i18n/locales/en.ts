@@ -16,6 +16,7 @@ export const en = {
             oxer: 'Double / Oxer',
             longJump: 'Long jump',
             tire: 'Tyre',
+            wall: 'Wall',
             seesaw: 'Seesaw',
             dogWalk: 'Dog Walk',
             aFrame: 'A-Frame',
@@ -90,6 +91,7 @@ export const en = {
             tunnel3m: 'Tunnel 3 m',
             longJump: 'Long jump',
             tire: 'Tyre',
+            wall: 'Wall',
         },
         // Information bar at the bottom of the drawing area (US-029)
         statusBar: {
