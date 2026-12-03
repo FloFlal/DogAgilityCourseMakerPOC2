@@ -132,11 +132,11 @@ export const TIRE_DEFAULTS = { innerDiameter: 60, tireThickness: 10, frameSize: 
 
 /**
  * Default dimensions of the wall / viaduct, FCI scale, expressed before the
- * ratio: solid panel 120 cm wide (regulated minimum) and 20 cm thick,
+ * ratio: solid panel 130 cm wide (regulated 120-130 range) and 20 cm thick,
  * flanked by two detached square pillars (100-120 cm high, width and depth
- * 20-40 cm each per the guidelines - 30 x 30 cm here).
+ * 20-40 cm each per the guidelines - 40 x 40 cm here).
  */
-export const WALL_DEFAULTS = { width: 120, depth: 20, pillarSize: 30 };
+export const WALL_DEFAULTS = { width: 130, depth: 20, pillarSize: 40 };
 
 /** Default dimensions of the seesaw (Seesaw), FCI scale, expressed before the ratio. */
 export const SEESAW_DEFAULTS = { width: 30, length: 370, zoneLength: 90 };
