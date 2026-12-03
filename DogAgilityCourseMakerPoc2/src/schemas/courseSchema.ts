@@ -66,7 +66,7 @@ export const obstacleSchema = z.object({
   type: z.enum([
     'jump', 'oxer', 'seesaw', 'dogWalk', 'aFrame',
     'weavePols', 'semiWeavePols', 'tunnel6m', 'tunnel5m',
-    'tunnel4m', 'tunnel3m', 'longJump', 'tire'
+    'tunnel4m', 'tunnel3m', 'longJump', 'tire', 'wall'
   ] as [ObstacleType, ...ObstacleType[]], 'import.errors.obstacleType'),
   x: z.number().finite('import.errors.xFinite').nonnegative('import.errors.xNonNegative'),
   y: z.number().finite('import.errors.yFinite').nonnegative('import.errors.yNonNegative'),
@@ -265,7 +265,7 @@ export function validateObstacle(obstacle: unknown): { success: boolean; data?: 
 export const VALID_OBSTACLE_TYPES: ObstacleType[] = [
   'jump', 'oxer', 'seesaw', 'dogWalk', 'aFrame',
   'weavePols', 'semiWeavePols', 'tunnel6m', 'tunnel5m',
-  'tunnel4m', 'tunnel3m', 'longJump', 'tire'
+  'tunnel4m', 'tunnel3m', 'longJump', 'tire', 'wall'
 ];
 
 /**

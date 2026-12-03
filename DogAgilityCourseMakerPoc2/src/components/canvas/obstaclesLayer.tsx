@@ -7,6 +7,7 @@ import { AFrame } from '../../obstacles/aFrame';
 import { Oxer } from '../../obstacles/oxer';
 import { LongJump } from '../../obstacles/longJump';
 import { Tire } from '../../obstacles/tire';
+import { Wall } from '../../obstacles/wall';
 import { Tunnel } from '../../obstacles/tunnel';
 import { WeavePols } from '../../obstacles/weavePols';
 import { useDrawingStore } from '../../store/useDrawingStore';
@@ -24,6 +25,7 @@ import {
     TUNNEL_LENGTHS_BY_TYPE,
     TUNNEL_OUTER_DIAMETER,
     TUNNEL_SEGMENT_LENGTH,
+    WALL_DEFAULTS,
     WEAVE_POLES_DEFAULTS,
 } from '../../constants/canvasDefaults';
 import type { BaseObstacleProps } from '../../types/obstacleTypes';
@@ -90,6 +92,8 @@ export const ObstaclesLayer: React.FC<ObstaclesLayerProps> = ({
                         return <LongJump {...commonProps} key={shape.id} {...LONG_JUMP_DEFAULTS} />;
                     case 'tire':
                         return <Tire {...commonProps} key={shape.id} {...TIRE_DEFAULTS} />;
+                    case 'wall':
+                        return <Wall {...commonProps} key={shape.id} {...WALL_DEFAULTS} />;
                     case 'seesaw':
                         return <Seesaw {...commonProps} key={shape.id} {...SEESAW_DEFAULTS} />;
                     case 'dogWalk':

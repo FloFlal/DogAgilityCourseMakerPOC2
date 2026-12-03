@@ -17,7 +17,7 @@ import { Trash2, Download, Upload, AlertTriangle, Spline, Waypoints, X, ImagePlu
 import toast from 'react-hot-toast';
 import { LanguageSwitcher } from './languageSwitcher';
 import { EXPORT_FILENAME } from '../constants/canvasDefaults';
-import { AFrameIcon, DogWalkIcon, JumpIcon, LongJumpIcon, OxerIcon, SemiWeavePolsIcon, SeesawIcon, TireIcon, TunnelIcon, WeavePolsIcon } from './obstacleIcons';
+import { AFrameIcon, DogWalkIcon, JumpIcon, LongJumpIcon, OxerIcon, SemiWeavePolsIcon, SeesawIcon, TireIcon, TunnelIcon, WallIcon, WeavePolsIcon } from './obstacleIcons';
 import { CollapsibleSection } from './collapsibleSection';
 import { loadImageSize } from '../services/backgroundImages';
 import type { BackgroundImage } from '../types/backgroundImageTypes';
@@ -366,6 +366,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, initialOpenSection = 
                             className={toolButtonClass('tire')}
                         >
                             <TireIcon /> {t('sidebar.tire')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShapeType('wall')}
+                            aria-pressed={currentShapeType === 'wall'}
+                            className={toolButtonClass('wall')}
+                        >
+                            <WallIcon /> {t('sidebar.wall')}
                         </button>
                         <button
                             type="button"
