@@ -480,3 +480,57 @@ describe('Sidebar scrolling (US-046)', () => {
         expect(scrollable?.querySelector('button')).toBeTruthy();
     });
 });
+
+describe('Sidebar background image lock (US-053)', () => {
+    beforeEach(() => {
+        useDrawingStore.setState({
+            obstacles: [],
+            backgroundImages: [
+                {
+                    id: 'img-1',
+                    src: 'data:image/png;base64,AAAA',
+                    name: 'ground.png',
+                    x: 10,
+                    y: 20,
+                    width: 300,
+                    height: 200,
+                    rotation: 0,
+                    opacity: 0.5,
+                    visible: true,
+                    locked: false,
+                },
+            ],
+            selectedBackgroundImageId: null,
+            currentShapeType: null,
+            importError: null,
+        });
+    });
+
+    it('exposes a lock button per image with aria-pressed', () => {
+        render(<Sidebar />);
+
+        // The images live in a collapsed accordion section: open it first.
+        fireEvent.click(screen.getByRole('button', { name: 'Images de fond' }));
+
+        const lock = screen.getByRole('button', { name: /verrouiller l.image ground\.png/i });
+
+        expect(lock.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('locks the image on click and offers to unlock it afterwards', () => {
+        render(<Sidebar />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Images de fond' }));
+
+        fireEvent.click(screen.getByRole('button', { name: /verrouiller l.image ground\.png/i }));
+
+        expect(useDrawingStore.getState().backgroundImages[0].locked).toBe(true);
+        expect(
+            screen.getByRole('button', { name: /d.verrouiller l.image ground\.png/i }).getAttribute('aria-pressed'),
+        ).toBe('true');
+
+        fireEvent.click(screen.getByRole('button', { name: /d.verrouiller l.image ground\.png/i }));
+
+        expect(useDrawingStore.getState().backgroundImages[0].locked).toBe(false);
+    });
+});

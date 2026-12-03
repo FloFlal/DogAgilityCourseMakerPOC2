@@ -20,6 +20,8 @@ export interface BackgroundImageSlice {
     updateBackgroundImage: (id: string, attrs: Partial<BackgroundImage>) => void;
     deleteBackgroundImage: (id: string) => void;
     toggleBackgroundImageVisibility: (id: string) => void;
+    /** Locks/unlocks an image: a locked one is not editable on the grid. */
+    toggleBackgroundImageLock: (id: string) => void;
     setBackgroundImageOpacity: (id: string, opacity: number) => void;
     setSelectedBackgroundImageId: (id: string | null) => void;
 }
@@ -68,6 +70,21 @@ export const createBackgroundImageSlice: StateCreator<DrawingState, [], [], Back
             backgroundImages: state.backgroundImages.map((image) =>
                 image.id === id ? { ...image, visible: !image.visible } : image,
             ),
+        }));
+    },
+
+    toggleBackgroundImageLock: (id: string): void => {
+        set((state) => ({
+            backgroundImages: state.backgroundImages.map((image) =>
+                image.id === id ? { ...image, locked: !image.locked } : image,
+            ),
+            // Locking a selected image deselects it: a locked image must
+            // not keep the transformer handles attached (US-053).
+            selectedBackgroundImageId:
+                state.selectedBackgroundImageId === id &&
+                state.backgroundImages.some((image) => image.id === id && !image.locked)
+                    ? null
+                    : state.selectedBackgroundImageId,
         }));
     },
 

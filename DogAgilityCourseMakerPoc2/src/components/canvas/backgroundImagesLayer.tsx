@@ -21,7 +21,10 @@ import type { BackgroundImage } from '../../types/backgroundImageTypes';
  *
  * - the images are clipped to the field rectangle (the grid area):
  *   anything outside is hidden;
- * - each image keeps its own opacity (default 0.5) and visibility toggle;
+ * - each image keeps its own opacity (default 0.5), visibility toggle and
+ *   lock toggle (a locked image is not selectable/movable/resizable);
+ * - images are draggable and transformable (move, rotate, resize) through
+ *   the shared transformer; the persisted geometry lives in the store;
  * - images are draggable and transformable (move, rotate, resize) through
  *   the shared transformer; the persisted geometry lives in the store;
  * - the layer only listens when NO placement tool is armed: while tracing
@@ -94,12 +97,19 @@ const BackgroundImageNode: React.FC<BackgroundImageNodeProps> = ({
             rotation={image.rotation}
             opacity={image.opacity}
             visible={image.visible}
-            draggable={true}
+            draggable={!image.locked}
+            // A locked image is not interactive: clicks pass through it so
+            // it can never be selected or transformed on the grid (US-053).
+            listening={!image.locked}
             onClick={(e: KonvaMouseEvent): void => {
+                if (image.locked) return;
+
                 e.cancelBubble = true;
                 onSelect(image.id);
             }}
             onTap={(e: KonvaTapEvent): void => {
+                if (image.locked) return;
+
                 e.cancelBubble = true;
                 onSelect(image.id);
             }}

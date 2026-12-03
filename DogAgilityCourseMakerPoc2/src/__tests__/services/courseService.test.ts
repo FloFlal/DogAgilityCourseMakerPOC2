@@ -37,6 +37,7 @@ const makeBackgroundImage = (id: string): BackgroundImage => ({
     rotation: 0,
     opacity: 0.5,
     visible: true,
+    locked: false,
 });
 
 const IMAGE_UUID = '33333333-3333-4333-8333-333333333333';
@@ -119,6 +120,41 @@ describe('courseService', () => {
             expect(result.error?.issues?.[0]).toEqual({
                 path: 'backgroundImages.0.opacity',
                 code: 'import.errors.backgroundOpacity',
+            });
+        });
+
+        it('accepte une image de fond sans verrou et le défaut vaut false (US-053)', () => {
+            const imageWithoutLock = { ...makeBackgroundImage(IMAGE_UUID) } as Record<string, unknown>;
+
+            delete imageWithoutLock.locked;
+
+            const json = JSON.stringify({
+                obstacles: [makeObstacle(UUID)],
+                waypoints: [],
+                backgroundImages: [imageWithoutLock],
+            });
+            const result = importCourse(json);
+
+            expect(result.success).toBe(true);
+            expect(result.data?.backgroundImages).toEqual([{ ...makeBackgroundImage(IMAGE_UUID), locked: false }]);
+        });
+
+        it('préserve le verrou d\u2019une image de fond importée (US-053)', () => {
+            const lockedImage = { ...makeBackgroundImage(IMAGE_UUID), locked: true };
+            const result = importCourse(exportCourse([makeObstacle(UUID)], [], [lockedImage]));
+
+            expect(result.success).toBe(true);
+            expect(result.data?.backgroundImages).toEqual([lockedImage]);
+        });
+
+        it('rejette un verrou d\u2019image de fond invalide (code i18n dédié, US-053)', () => {
+            const badImage = { ...makeBackgroundImage(IMAGE_UUID), locked: 'yes' as unknown as boolean };
+            const result = importCourse(exportCourse([makeObstacle(UUID)], [], [badImage]));
+
+            expect(result.success).toBe(false);
+            expect(result.error?.issues?.[0]).toEqual({
+                path: 'backgroundImages.0.locked',
+                code: 'import.errors.backgroundLocked',
             });
         });
 

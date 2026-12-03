@@ -110,8 +110,9 @@ export const waypointSchema = z.object({
  * Zod schema of a background image (US-052): uuid identifier, non-empty
  * source (data URL or http(s) URL) and display name, finite position,
  * strictly positive display size, rotation clamped to +/-180 deg, opacity
- * clamped to [0, 1] and boolean visibility. Every validator carries an
- * i18n error code as its message.
+ * clamped to [0, 1], boolean visibility and an optional boolean lock
+ * (US-053: optional so files saved before this feature keep loading).
+ * Every validator carries an i18n error code as its message.
  */
 export const backgroundImageSchema = z.object({
   id: z.string().uuid('import.errors.backgroundId'),
@@ -124,6 +125,7 @@ export const backgroundImageSchema = z.object({
   rotation: z.number().min(-180).max(180, 'import.errors.rotationRange'),
   opacity: z.number().min(0).max(1, 'import.errors.backgroundOpacity'),
   visible: z.boolean('import.errors.backgroundVisible'),
+  locked: z.boolean('import.errors.backgroundLocked').optional(),
 });
 
 /** Zod schema of a full course obstacle array (legacy .dacm.json format). */

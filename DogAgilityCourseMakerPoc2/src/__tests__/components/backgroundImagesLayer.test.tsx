@@ -17,6 +17,7 @@ const makeImage = (id: string, overrides: Partial<BackgroundImage> = {}): Backgr
     rotation: 0,
     opacity: 0.5,
     visible: true,
+    locked: false,
     ...overrides,
 });
 
@@ -86,6 +87,30 @@ describe('BackgroundImagesLayer (US-052)', () => {
 
         expect(image.x).toBe(7);
         expect(image.y).toBe(14);
+    });
+
+    it('a locked image is not interactive: clicks pass through and it is not draggable (US-053)', () => {
+        useDrawingStore.setState({ backgroundImages: [makeImage('img-1', { locked: true })] });
+
+        const { container } = renderLayer();
+        const node = container.querySelector('[data-testid="konva-image"]') as Element;
+
+        expect(node.getAttribute('data-listening')).toBe('false');
+        expect(node.getAttribute('data-draggable')).toBe('false');
+
+        fireEvent.click(node);
+
+        expect(useDrawingStore.getState().selectedBackgroundImageId).toBeNull();
+    });
+
+    it('an unlocked image stays draggable (US-053)', () => {
+        useDrawingStore.setState({ backgroundImages: [makeImage('img-1')] });
+
+        const { container } = renderLayer();
+        const node = container.querySelector('[data-testid="konva-image"]') as Element;
+
+        expect(node.getAttribute('data-listening')).toBe('true');
+        expect(node.getAttribute('data-draggable')).toBe('true');
     });
 
     it('renders nothing (no clip group) when there is no image', () => {

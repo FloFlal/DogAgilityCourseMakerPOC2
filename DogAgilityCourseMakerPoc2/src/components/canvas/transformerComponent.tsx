@@ -44,6 +44,12 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
     // the obstacle selection (the two are mutually exclusive anyway).
     const selectedBackgroundImageId = useDrawingStore((state) => state.selectedBackgroundImageId);
     const backgroundImages = useDrawingStore((state) => state.backgroundImages);
+    // A locked image is never transformable (US-053): its selection was
+    // already cleared when locking, this guard covers any stale selection.
+    const selectedBackgroundImageLocked = backgroundImages.some(
+        (image) => image.id === selectedBackgroundImageId && image.locked,
+    );
+    const activeBackgroundImageId = selectedBackgroundImageLocked ? null : selectedBackgroundImageId;
 
     // Vertical obstacles get their rotate handle on the side of the box;
     // tunnels get no transformer at all (anchor-based manipulation only).
@@ -63,7 +69,7 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
         // A selected background image is transformed with its four corner
         // handles; an obstacle keeps the historical behavior (rotation
         // only, no resize handles).
-        const targetId = selectedBackgroundImageId ?? selectedId;
+        const targetId = activeBackgroundImageId ?? selectedId;
 
         if (targetId && !skipTransformer) {
             const selectedNode = stage.findOne('#' + targetId);
@@ -78,7 +84,7 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
 
         transformer.nodes([]);
         transformer.getLayer()?.batchDraw();
-    }, [selectedId, shapes, skipTransformer, selectedBackgroundImageId, backgroundImages]);
+    }, [selectedId, shapes, skipTransformer, activeBackgroundImageId, backgroundImages]);
 
     return (
         <Layer>
@@ -95,7 +101,7 @@ export const TransformerComponent: React.FC<TransformerComponentProps> = ({ sele
                 rotateAnchorAngle={rotateAnchorAngle}
                 borderStroke='red'
                 anchorCornerRadius={5}
-                enabledAnchors={selectedBackgroundImageId !== null ? IMAGE_ANCHORS : []}
+                enabledAnchors={activeBackgroundImageId !== null ? IMAGE_ANCHORS : []}
             />
         </Layer>
     );

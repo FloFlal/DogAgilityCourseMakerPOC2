@@ -60,8 +60,11 @@ export function importCourse(jsonString: string): CourseImportResult {
             obstacleIds.has(waypoint.obstacleId),
         );
         // Background images are standalone records (no obstacle reference):
-        // they pass through as validated (US-052).
-        const backgroundImages = result.data.backgroundImages as BackgroundImage[];
+        // they pass through as validated (US-052). `locked` is optional in
+        // the schema (files saved before US-053) and defaults to false.
+        const backgroundImages = (result.data.backgroundImages as Array<BackgroundImage & { locked?: boolean }>).map(
+            (image) => ({ ...image, locked: image.locked ?? false }),
+        );
 
         return { success: true, data: { obstacles, waypoints, backgroundImages } };
     }
